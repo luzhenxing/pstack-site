@@ -1,0 +1,54 @@
+{
+  "slug": "opening-a-pr",
+  "scenario": "deliver",
+  "zh": {
+    "label": "发起 PR",
+    "tagline": "为改动开一个 ready 的 PR：小提交、规范标题、一分钟读完的说明。",
+    "summary": "在其他 playbook 收尾时调用的通用出口：从干净的 worktree 和小粒度提交出发，写 Conventional Commits 风格的标题与一份 40 行以内、按固定小节组织的简报式正文，把 PR 以 ready 状态打开。",
+    "overview": [
+      "`opening-a-pr` 是每个其他 playbook 结束时都会调用的收尾步骤，负责把完成的工作变成一个可直接评审的 PR。它强调干净的起点：从基于 trunk 的 git worktree 出发，不把无关改动混进来。",
+      "提交前先整理提交历史：把改动 rebase 成小而可落地的提交，并用 `cursor-team-kit` 的 `/deslop` 扫一遍 diff。PR 标题用 `type(scope): subject`，如果有一个真实符号承载了这次改动，就在标题里点出它。",
+      "正文是一份一分钟左右能读完的简报，不超过 40 行，按固定顺序使用 `## Why`、`## What changed`、`## Scope`、`## Tradeoffs`、`## Blast Radius`、`## Verification` 这些小标题，空的小节删掉。PR 以 ready 状态打开，而不是草稿；开 PR 本身不会启动 babysit。"
+    ],
+    "when": [
+      "其他 playbook 完成代码改动、准备交付时。",
+      "需要把一串零散提交整理成可评审的 PR。",
+      "要把后续 PR 叠在前一个 PR 的分支上。",
+      "已有改动需要补上规范的标题和简报式正文。"
+    ],
+    "how": [
+      {
+        "title": "从干净 worktree 开始",
+        "text": "在一个基于 trunk 的 git worktree 里工作，把无关改动排除在外，确保 PR 只包含这次任务的内容。"
+      },
+      {
+        "title": "整理提交并 deslop",
+        "text": "把改动 rebase 成若干小而可落地的提交。提交前对 diff 运行 `cursor-team-kit` 提供的 `/deslop`，清理掉多余内容。"
+      },
+      {
+        "title": "写规范的标题",
+        "text": "标题采用 `type(scope): subject` 格式；当某个真实符号承载了这次改动时，在标题里写明这个符号。"
+      },
+      {
+        "title": "写一分钟简报正文",
+        "text": "正文控制在 40 行以内，按顺序使用 `## Why`、`## What changed`、`## Scope`、`## Tradeoffs`、`## Blast Radius`、`## Verification`，没有内容的小节直接省略。`## Tradeoffs` 只写评审者会追问的被否决方案。"
+      },
+      {
+        "title": "以 ready 状态打开 PR",
+        "text": "通过本次运行的 PR 工具传入 `draft: false` 打开 PR；没有该工具时用 `gh pr create` 且不带 `--draft`，或者当 Origin CLI 能解析仓库时用 `origin pr create --status open`。若 PR 依赖前一个 PR，就把 base 分支设为那个分支来叠放。"
+      }
+    ],
+    "notes": [
+      "它在每个其他 playbook 的末尾被调用，是统一的交付出口。",
+      "必须从 trunk 拉出的 git worktree 工作，不能混入无关改动。",
+      "PR 要开成 ready 状态，不要草稿；开 PR 不会自动开始 babysitting。",
+      "正文不超过 40 行，标题遵循 `type(scope): subject`，省略为空的 `##` 小节。",
+      "`/deslop` 属于 `cursor-team-kit`，不是 pstack 自带；只有真实符号承载改动时才在标题里点名。"
+    ]
+  },
+  "en": {
+    "label": "Opening a PR",
+    "tagline": "Ship a ready PR with clean commits and a tight brief.",
+    "summary": "The closing step of every playbook: work from a clean worktree off trunk, shape small landable commits, deslop the diff, and open a ready PR with a conventional title and a sub-40-line briefing body."
+  }
+}

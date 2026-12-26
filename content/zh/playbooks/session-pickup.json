@@ -1,0 +1,54 @@
+{
+  "slug": "session-pickup",
+  "scenario": "flow",
+  "zh": {
+    "label": "会话接管",
+    "tagline": "你负责的是接续点：读懂前序轨迹，而不是把做过的事再做一遍。",
+    "summary": "接管或恢复前一个 agent 的在途工作。先定位并读懂已有轨迹，重建分支、工作区和待办状态，划清已完成与待做的边界，再把剩余工作路由到匹配的 playbook，并在真实产物上核验继承的结论。",
+    "overview": [
+      "`session-pickup` 处理的是「接着别人的活干」：恢复或接管前一个 agent 尚未完成的工作。核心原则是你负责的是接续点——把前序轨迹当作权威输入读懂，而不是从头重做。",
+      "它接受三种轨迹来源：当前工作区 `agent-transcripts/` 下的本地记录、cloud-agent URL，或已推送的分支。先读元数据概览和最后几条消息，再回溯决策点；长转录交给 subagent 解析，主线程只保留压缩后的时间线。",
+      "接管后要重建操作状态：分支与 worktree、已经落地的提交、未完成的 todo 和已做的决定，再对比计划与实际产出，指出恢复点。剩余工作交给匹配的 playbook 处理，接管本身到此结束。"
+    ],
+    "when": [
+      "一个 agent 的会话中断、超时或卡住，需要另一个 agent 接着推进。",
+      "你要接手同事或其他会话留下的分支、worktree 或 cloud agent 工作。",
+      "需要先弄清前序工作做到了哪一步，再决定继续、采纳结论还是复盘失败。",
+      "前一个 agent 留下的完成报告需要被独立核验，而不是直接采信。"
+    ],
+    "how": [
+      {
+        "title": "定位前序轨迹",
+        "text": "找到当前工作区 `agent-transcripts/` 下的本地转录、cloud-agent URL 或已推送的分支。先看元数据概览和最后消息，再回扫决策点；不要跨工作区 glob `~/.cursor/projects/*/`，那会读到无关项目的私聊。"
+      },
+      {
+        "title": "重建操作状态",
+        "text": "从轨迹中还原分支和 worktree、已经落地的改动（可用 `git log`、对 base 的 `git diff`）、未完成 todo 和已做的决定。把前序轨迹当作权威输入，克制自己重新推导的冲动。"
+      },
+      {
+        "title": "对比完成与待做",
+        "text": "把已交付的内容和原计划对照，明确指出恢复点。不要重跑前序复现或重做已完成工作；「让我从零验证一遍」等于把权威轨迹当成不可信。"
+      },
+      {
+        "title": "路由剩余工作",
+        "text": "按剩余任务选用匹配的 playbook，并选定结论方向：继续执行、交付已完成的建议、认可或推翻先前结论，或对失败运行做复盘。session pickup 到此结束，后续由路由到的 playbook 负责。"
+      },
+      {
+        "title": "在真实产物上核验",
+        "text": "对继承的关键结论，按原始目标在真实产物上验证，而不是采信前一任的自报通过；可借助 `prove-it-works` 原则。"
+      }
+    ],
+    "notes": [
+      "本地转录只能在当前工作区 `agent-transcripts/` 目录查找；不要扫描 `~/.cursor/projects/*/`，以免越过工作区边界读到无关项目的私聊。",
+      "前序轨迹是权威输入：不重跑已有复现、不重做已完成工作，也不因为「从头验证」而推翻它。",
+      "长转录交给 subagent 解析，主线程只保留精简时间线，避免塞满上下文。",
+      "接管结束时应报告：前一个 agent 停在哪里、继承了什么、重做了什么（最好没有）、恢复点是什么、结果如何。",
+      "继承的「已验证」自报不能当作证明，要到真实产物上核验。"
+    ]
+  },
+  "en": {
+    "label": "Session pickup",
+    "tagline": "Own the resume point: read the prior trail, do not redo it.",
+    "summary": "Resumes or takes over an interrupted session. Read the prior trail as authoritative, rebuild state, name the resume point, route remaining work to the matching playbook, and verify inherited claims on the real artifact."
+  }
+}

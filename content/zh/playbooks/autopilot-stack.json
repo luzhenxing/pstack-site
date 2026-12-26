@@ -1,0 +1,45 @@
+{
+  "slug": "autopilot-stack",
+  "scenario": "deliver",
+  "zh": {
+    "label": "只验证不合并",
+    "tagline": "跑完整的 autopilot，但止步于已验证：把绿着的 PR 交给操作者落地。",
+    "summary": "沿用 `autopilot-full` 的 owner、swarm 验证和 root 审计，但在验证完成处停下，不执行合并：每个 PR 在当前 head 上验证通过且 CI 绿后交给操作者；移交后未经操作者放行不再推送。只有真正依赖另一个 PR 的改动才叠栈。",
+    "overview": [
+      "`autopilot-stack` 就是「运行 `autopilot-full`，但不合并」。它复用 full 的全部机制——每个 PR 一名 owner、独立 swarm 验证、root 定期审计与 countersign——只把第 5 步的合并替换成「停在已验证」，让操作者自己审核和落地。",
+      "它与 `autopilot-full` 的差别主要有两点：一是在每个 PR 都于当前 head 上验证通过且 CI 绿时停下并移交，移交后未经操作者同意任何人都不得推送，而且每个 loop tick 的提示都会点名本文件，确保「不合并」规则每轮可见；二是允许在确有构建依赖时叠栈，这是 full 中「并行从 trunk 开工、永不叠栈」的唯一例外。",
+      "和 `shipping` 也不同：这里不合并、不处理连续验证段，只交付一组已验证的 PR，把最终的落地决定留给操作者；它依赖 `opening-a-pr` 打开 PR、`babysit` 看护到 green，以及 full 的 swarm 规则产出结论。"
+    ],
+    "when": [
+      "想让多个 PR 自动构建并独立验证，但最终由操作者审核和合并。",
+      "有一组改动需要自动推进到「已验证且 CI 绿」，又不希望 agent 自行落地。",
+      "多个 PR 中有真正建立在另一个 PR 之上的依赖，需要叠栈处理。"
+    ],
+    "how": [
+      {
+        "title": "按 autopilot-full 运行",
+        "text": "先完整采用 `autopilot-full` 的流程：操作者闸门优先，每个 PR 派一名 owner，在 code-ready head 用独立 swarm 验证，由 root 负责 countersign 和周期性审计。"
+      },
+      {
+        "title": "在已验证处停下",
+        "text": "用「停在已验证」替换 full 的第 5 步：每个 PR 都在当前 head 上验证通过且 CI 绿时停止，把 PR 列表交给操作者。移交之后，没有操作者的明确放行，任何人都不再推送；每个 loop tick 的提示都点名 `autopilot-stack` 文件，确保每轮都看到禁合并规则。"
+      },
+      {
+        "title": "只在确有依赖时叠栈",
+        "text": "仅当 PR 建立在另一个 PR 的改动之上时才叠栈，这是 full「并行从 trunk 开工」规则的唯一例外：按 `opening-a-pr` 把该 PR 的 base 设为另一个 PR 的分支。相应地，每个 PR rebase 到父 PR 的分支而不是 trunk，栈根 rebase 到 trunk；下层 PR 出现新 head 时重排上层，若某 PR 的 `git patch-id` 在重排后不变，它的结论可以保留。"
+      }
+    ],
+    "notes": [
+      "本 playbook 不合并任何 PR；它在每个 PR 于当前 head 上验证通过且 CI 绿时停止。",
+      "移交后未经操作者放行，任何人都不得推送；每个 loop tick 的提示都点名本文件，确保禁合并规则持续生效。",
+      "叠栈只是例外：仅当 PR 真正建立在另一个 PR 上才使用；栈根 rebase 到 trunk，其余 rebase 到父 PR 分支。",
+      "重排后 `git patch-id` 未变的 PR 保留原结论；结论、验证者和各 PR 当前 head 的 CI 状态按 `autopilot-full` 的 swarm 规则产生。",
+      "回复时列出每个 PR 及其验证结论（verdict），用它代替 full 模式中的「哪些已合并」。"
+    ]
+  },
+  "en": {
+    "label": "Autopilot without merging",
+    "tagline": "Run autopilot-full, stop at verified, and leave landing to the operator.",
+    "summary": "Runs the autopilot-full machinery but stops once every PR is verified and green at its current head. Stacks only PRs that build on another, then hands the set to the operator without merging or pushing."
+  }
+}

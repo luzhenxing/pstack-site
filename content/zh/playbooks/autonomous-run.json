@@ -1,0 +1,58 @@
+{
+  "slug": "autonomous-run",
+  "scenario": "deliver",
+  "zh": {
+    "label": "自主推进长任务",
+    "tagline": "你掌握退出条件：先把完成写成可检验的断言，再一路推进到它成立。",
+    "summary": "面向需要持续运行的长任务：先把退出条件写成可检验的断言，再用 `/loop` 和 watcher 驱动每一轮迭代，每轮只做证据支持的最小改动，验证是否推进了断言，并留下检查点。",
+    "overview": [
+      "`autonomous-run` 用来把长任务一路推进到完成，中途不因为疲惫或小挫折停下。核心原则是你掌握退出条件：在第一次迭代前，就把完成定义成可检查的断言，比如测试全绿、复现被修好、N 个 PR 全部合并或像素差为零。",
+      "每一轮迭代只做证据支持的最小改动，拿断言去验证它；有推进就提交，没帮助就丢弃——「也许有用」的保险措施也要回退，不能留着搭便车。工作按 `sequence-verifiable-units` 原则拆成可验证的单元，验完一个再下一个。",
+      "它和其他交付 playbook 的区别在于驱动力来自一个明确的退出谓词，而不是某个 PR 或某一轮评审。途中发现的相关故障可以顺手修，但每修完一个旁支都要回到主谓词；达到谓词即停，平台期不算停，真正走进死路才上报。"
+    ],
+    "when": [
+      "任务需要长时间持续推进，中途不能频繁停下来等人。",
+      "完成标准可以写成可检查的断言，例如测试通过、复现修复或全部 PR 合并。",
+      "需要按固定节奏或事件唤醒，反复尝试并验证直到目标达成。",
+      "过程中可能出现工具故障、flaky 验证或相关小问题，需要自行处理。"
+    ],
+    "how": [
+      {
+        "title": "先写退出条件",
+        "text": "在第一次迭代之前，把完成写成可检查的谓词，例如测试全绿、复现修复、全部 N 个 PR 合并或像素差为零。此后所有判断都围绕它。"
+      },
+      {
+        "title": "选定唤醒机制",
+        "text": "用 Cursor 内置的 `/loop` 命令（不是 pstack skill）安排唤醒：有事件可等（CI、合并、ref 前进）时，派 watcher subagent 在事件发生时叫醒你，并用较长的定时心跳兜底；没有事件时，按结果值得复查的时机设固定间隔心跳。"
+      },
+      {
+        "title": "每轮做最小改动并验证",
+        "text": "每轮只做证据支持的最小改动，对着谓词验证：有推进就提交，没帮助就丢弃，连「也许有帮助」的保险改动也要回退。按 `sequence-verifiable-units` 逐单元验证，不把检查攒到最后。"
+      },
+      {
+        "title": "处理旁支并回到主线",
+        "text": "支持目标的途中发现由你处理：坏掉的 skill、相关 bug、不稳的验证器、评审噪音、工具故障、遗漏的后续项和可修的漂移，都通过 poteto-mode 自行修掉；不在主线的修复单独开 PR。别为可逆工作停下问 `AskQuestion` 或等人；只有不可逆操作、实验无法裁决的产品或偏好取舍、真实死路才上报。修完旁支回到主谓词。"
+      },
+      {
+        "title": "每轮留下检查点",
+        "text": "每轮迭代结束时，都用 show-me-your-work skill 记一行检查点：这一轮改了什么，谓词到底有没有移动。"
+      },
+      {
+        "title": "谓词满足才停",
+        "text": "谓词成立即停止。平台期不是停止理由，要继续并换方法突破；遇到真实死路就上报，绝不放宽谓词来宣布胜利。"
+      }
+    ],
+    "notes": [
+      "停止的唯一依据是退出谓词成立；平台期要换方法继续，不能靠放宽或改写谓词宣布胜利。",
+      "真实死路要上报，而不是空转；只有不可逆操作、实验无法裁决的产品或偏好取舍值得打断人。",
+      "途中顺手修的 out-of-band 修复放在单独的 PR 里，主线仍是退出谓词。",
+      "每轮都要用 show-me-your-work 留痕：改了什么、谓词是否前进。",
+      "`/loop` 是 Cursor 内置命令，不属于 pstack；结束时回复退出条件、迭代次数、落地与丢弃的内容、最终谓词状态。"
+    ]
+  },
+  "en": {
+    "label": "Autonomous run",
+    "tagline": "Own the exit condition: define done as checkable, then drive to it.",
+    "summary": "Drives a long task to completion by stating a checkable exit predicate first, waking on events or heartbeats, and making the smallest evidence-backed change each iteration. Each accepted step is committed and checkpointed."
+  }
+}

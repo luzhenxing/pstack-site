@@ -1,0 +1,49 @@
+{
+  "slug": "authoring-a-skill",
+  "scenario": "meta",
+  "zh": {
+    "label": "编写 SKILL.md",
+    "tagline": "你负责 skill 的语气：只留会改变决策的文字，其余删掉。",
+    "summary": "面向写作或修改 `SKILL.md` 的元流程：借助 Cursor 内置的 create-skill 起草，校验 frontmatter、引用文件与交叉链接，结构类 skill 补测试用例，最后走 opening-a-pr 交付。文字以少为贵，只保留影响决策的句子。",
+    "overview": [
+      "`authoring-a-skill` 处理的是写作或修改 `SKILL.md` 本身：你负责 skill 的「声音」，也就是它该说什么、不该说什么。这里的核心编辑原则是「存疑就删」：只保留会改变决策的文字。",
+      "写法上，直接告诉 agent 去做那件事，省略理由；只有在缺少解释会让规则难以理解时才补充原因。语气要匹配范围，规则背后的结构性事实（类型、README、配置）直接指向源头，其他 skill 用路径委托而不是复述。反复遇到却没有被任何工作流覆盖的场景，可以提议新 skill。",
+      "流程上先用 `create-skill` 起草，再做结构校验：frontmatter 的 `name` 和 `description`、引用的文件是否存在、跨 skill 链接是否可解析。结构性 skill 要写测试用例，主观性的可以跳过；完成后按 `opening-a-pr` 走通用交付。"
+    ],
+    "when": [
+      "要新写一个 `SKILL.md`。",
+      "需要修改现有 skill 的指令、语气或范围。",
+      "要把一条反复踩到的工作流沉淀成可复用 skill，或校验 skill 的结构是否完整。"
+    ],
+    "how": [
+      {
+        "title": "用 create-skill 起草",
+        "text": "使用 Cursor 内置的 `create-skill` skill（专门用于编写 `SKILL.md` 文件）来起草或修改内容，并守住这个 skill 自己的整体语气与边界。"
+      },
+      {
+        "title": "校验 skill 结构",
+        "text": "检查 frontmatter 是否同时具备 `name` 和 `description`，文中引用的文件是否真实存在，跨 skill 的链接是否都能解析。"
+      },
+      {
+        "title": "补齐测试用例",
+        "text": "如果这个 skill 属于结构性的，就应该补上相应的测试用例；如果内容偏主观，那么可以跳过这一步。"
+      },
+      {
+        "title": "走 Opening a PR 收尾",
+        "text": "全部完成之后，再按 `opening-a-pr` 的流程整理提交、写好标题和简报式正文，以 ready 状态打开 PR 交付。"
+      }
+    ],
+    "notes": [
+      "编辑时存疑就删：只留改变决策的句子；直接说做什么，省略理由，只有规则离开解释就看不懂时才说明。",
+      "语气匹配范围；类型、README、配置这类结构性来源直接指向原处（见 `encode-lessons-in-structure`），其他 skill 按路径委托，不复述内容。",
+      "结构性 skill 需要测试用例，主观性 skill 可跳过。",
+      "反复遇到却尚未被任何工作流覆盖的场景，应提议新 skill。",
+      "`create-skill` 是 Cursor 内置 skill；交付时必须经过 `opening-a-pr`，回复包含 skill 摘要、关键设计决策和校验说明。"
+    ]
+  },
+  "en": {
+    "label": "Authoring a skill",
+    "tagline": "Own the skill's voice: keep only prose that changes a decision.",
+    "summary": "Drafts or revises SKILL.md with Cursor's built-in create-skill, checks frontmatter, referenced files, and cross-skill links, adds test cases for structural skills, then delivers through Opening a PR."
+  }
+}

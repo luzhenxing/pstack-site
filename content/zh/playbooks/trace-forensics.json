@@ -1,0 +1,57 @@
+{
+  "slug": "trace-forensics",
+  "scenario": "debug",
+  "zh": {
+    "label": "Trace 取证",
+    "tagline": "读已抓好的产物，不重跑现场，把证据归因到源码行。",
+    "summary": "面向已采集好的 profiling 产物：cpuprofile、trace、spindump 或 heap snapshot。它不重跑现场，而把产物转成可查询的数据，再找热点、泄漏持有链或阻塞线程，归因源码并交付诊断。",
+    "overview": [
+      "Trace forensics 负责从一份已经存在的采集产物里做诊断，产物可能是 cpuprofile、trace、spindump 或 heap snapshot。它与 Runtime forensics 的区别在于：后者给活进程加埋点，而这里产物是固定的数据集——只读它，不重跑。",
+      "核心原则是「You own the diagnosis from the artifact.」：先用合适的通用工具识别格式并加载，把原始产物转成可查询的形状再开始读，然后缩小到原因并归因到文件、符号和行号。有配对的前后两份抓包时用 diff 确认；没有时，只能把发现当作产物支持的最强假设。"
+    ],
+    "when": [
+      "手头已有 cpuprofile 或 `.json.gz` 形式的 trace，需要定位热点。",
+      "已抓到 heap snapshot，需要追泄漏对象的持有链。",
+      "有一份 spindump，需要判断哪个线程卡在 CPU 上或阻塞，以及等待原因。",
+      "有改动前后的成对抓包，需要对比确认原因。"
+    ],
+    "how": [
+      {
+        "title": "识别格式并加载",
+        "text": "按格式加载：cpuprofile 与 `.json.gz` 用 DevTools 或 trace 解析器，spindump 用文本编辑器，heapsnapshot 用堆工具。大产物交给 subagent 解析，主线程只保留缩减后的发现。"
+      },
+      {
+        "title": "转成可查询形态",
+        "text": "在读之前先把原始产物转成可查询的形状：把 trace 或 heap snapshot 导入 sqlite，每个 sample、frame 或 node 占一行，然后用查询去读它。"
+      },
+      {
+        "title": "缩小到原因",
+        "text": "查询占用时间最多的帧，沿调用树走到热点路径；查泄漏就顺着持有链从泄漏对象追到 GC root；看 spindump 就找出卡在 CPU 上或阻塞的线程及其等待原因。"
+      },
+      {
+        "title": "归因到源码",
+        "text": "借助产物自带的符号，把热点帧映射到文件、符号和行号。没有源码映射的帧还不能算诊断：要么把符号解析出来，要么直说这份产物没带这些符号。"
+      },
+      {
+        "title": "配对确认或标为假设",
+        "text": "若有改动前后的成对抓包，就 diff 两份产物来确认原因；否则把发现标为这份产物支持的最强假设，而不是已确认的根因。"
+      },
+      {
+        "title": "交付并交接",
+        "text": "交付带引用依据的诊断，回复里给出产物与格式、缩减后的发现、源码位置、产物路径，以及是否有配对抓包确认。原因查清后交给 Bug fix 或 Perf issue。"
+      }
+    ],
+    "notes": [
+      "边界：这里只读已经存在的产物，不重新采集、不重跑现场；给活进程加埋点属于 Runtime forensics。",
+      "没有源码映射的帧不算诊断；产物不带符号时，要明确说出来。",
+      "没有成对抓包时，结论只能标为最强假设，不能说成已确认的根因。",
+      "交付的是诊断而非修复，不改代码除非被要求。",
+      "throughput checkpoint 保持一行：`throughput checkpoint: n/a, read-only forensics`。"
+    ]
+  },
+  "en": {
+    "label": "Trace forensics",
+    "tagline": "Read a captured artifact as fixed data; don't re-run it.",
+    "summary": "Diagnose an existing profiling artifact such as a cpuprofile, trace, spindump, or heap snapshot. Load it with the right tool, reshape it for querying, narrow to the cause, and attribute it to source."
+  }
+}

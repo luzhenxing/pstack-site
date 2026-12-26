@@ -1,0 +1,44 @@
+{
+  "slug": "benchmark-checklist",
+  "categories": ["review"],
+  "core": false,
+  "zh": {
+    "label": "性能数据体检",
+    "tagline": "报告速度前，查限速点、调优、错误、复现与工作是否真的发生。",
+    "summary": "在报告或依据任何性能数字之前，用七个问题体检一次测量：谁在限速、两边是否按生产配置调优、结果是否越过物理上限、有没有错误、能否复现、对端到端有没有意义，以及工作是否真的发生在计时区间内。",
+    "overview": [
+      "benchmark-checklist 用来审查你准备报告或据此行动的 performance number：PR 的前后对比、回归声明、hillclimb harness，或库与配置的选型。它不替你跑基准，而是要求七个问题都用一次运行得到的证据来回答，而不是对代码的猜测。动笔前先把你要对外说的那句话写下来，例如 “export is 30% faster at p50 on the 60k-row dataset”，七个问题都在检验这句话。",
+      "前两问针对“为什么没有更快”：先找出真正的 limiter，并在一次不写进报告的单独运行里做 profile，避免 profiler 拖慢被测工作；还要观察压测端是否先饱和，否则测到的是 load generator。然后确认两边都按生产的方式运行：release 构建、生产参数与环境、批处理与事务设置、连接池、与生产一致冷热状态的缓存，以及相同的版本和数据。只有一边用默认配置时，你比较的是配置而不是实现。",
+      "后五问防止数字骗人：用算术把吞吐与磁盘、网络带宽和核数对上，越过物理上限的结果多半测到了缓存、no-op 或 bug；统计失败和非成功响应并验证输出正确，因为拒绝往往很快而超时重试很慢；每边至少交替跑 5 次，报告 median 和 range，差距小于运行间波动就算没有可测差异；在微基准之外测真实数据量和并发下的端到端路径；最后确认请求、写入和读取确实发生在计时区间内。",
+      "报告开头直接给结论：faster、slower、no measurable difference 或 inconclusive，并附数字、单位、运行次数、范围和 limiter。若声称有差异却叫不出 limiter、有一边没调优，或无法检查第 4、7 问，就判为 inconclusive 并写明缺口。PR 正文只留一个主数字，运行、范围和 limiter 证据放在链接的 artifact 或 notes 文件里。用户只要快速 ballpark 时可以只跑一次，但仍须检查错误与工作是否发生，并说明只有一次运行。"
+    ],
+    "when": [
+      "你要在 PR 里写 before/after 性能对比，或声称某次修改带来了加速或回归。",
+      "你在搭建或冻结 hillclimb 的测量 harness，想在它产出数字之前先核对。",
+      "你要在两个库、两套配置或不同实现之间做选型，需要可信的基准结论。",
+      "你刚跑完一次 benchmark，结果好得可疑，或数字与预期不符，需要判断它是否测到了真正的工作。",
+      "用户只想要一个快速 ballpark 估计：这时可以只跑一次，但仍要检查第 4、7 问并说明只有一次运行；选项之间的取舍永远不算 ballpark。"
+    ],
+    "how": [
+      { "title": "写下可交付的主张", "text": "先把准备对外说的那句话写下来，例如 “export is 30% faster at p50 on the 60k-row dataset”。后面七个问题都在检验这一句话。" },
+      { "title": "跑前读脚本看机器", "text": "读测量脚本，记下它计时什么、统计什么、忽略什么；用 `uptime` 看 load average、`nproc` 看核数。机器忙就先查明是谁在跑；停不掉就让两边交替运行、共同承担噪声，并在报告中注明。" },
+      { "title": "找出真正的限速点", "text": "在一次不写进报告的运行里做 profile，因为 profiler 和 tracer 会拖慢工作；可用 `top`、`pidstat`、`node --cpu-prof`、`py-spy`、`perf`、`strace -c` 等，把热点映射回源码，并留意压测端是否先饱和。" },
+      { "title": "核对调优与物理上限", "text": "确认两边都用生产方式的 release 构建、参数、环境、批处理、连接池、缓存冷热、版本和数据；只有一边用默认值，就是在比配置，应调优后重测，调不了就别选赢家。再用带宽、核数和改动占比做算术，越过上限的结果多半测到了别的东西。" },
+      { "title": "查错误、复现与相关性", "text": "统计失败和非成功响应并验证输出正确；每边至少交替跑 5 次，报告 median 与 range，差距小于波动就是没有可测差异；在微基准旁测真实数据量和并发下的端到端路径，并确认请求、写入、读取真的发生在计时区间内。" },
+      { "title": "按四种结论之一汇报", "text": "开头给 faster、slower、no measurable difference 或 inconclusive，附数字、单位、运行次数、范围和 limiter。叫不出 limiter、一边没调优或查不了第 4、7 问时判为 inconclusive；PR 正文只留一个主数字，细节放链接的 artifact 或 notes。" }
+    ],
+    "notes": [
+      "原文设置了 `disable-model-invocation: true`，需要用户主动输入 `/benchmark-checklist` 触发；它不是持续运行的性能监控。",
+      "快速 ballpark 例外：用户明确只要 ballpark 时可只跑一次，但仍须检查第 4 问（有没有错误）和第 7 问（工作是否真的发生），并声明只有一次运行；结果看起来不对就回到完整检查。选项选型不能按 ballpark 处理。",
+      "判为 inconclusive 的三种情况：声称有差异却叫不出 limiter、有一边没调优，或无法检查第 4、7 问；差距小于运行间波动则属于 no measurable difference。",
+      "PR 正文只保留一个 primary number，运行次数、范围和 limiter 证据放到链接的 artifact 或 notes 文件里；每次回答都要有运行证据，不能靠读代码猜。",
+      "与其它流程衔接：在 Perf issue playbook 基于 baseline 做计划前先审 baseline，之后每个数字都审；Hillclimb 的 harness 冻结前先审，冻结后的 harness 会打印 error 与 work count，让每次 keep-or-revert 顺带检查第 4、7 问。"
+    ]
+  },
+  "en": {
+    "label": "Benchmark number checklist",
+    "tagline": "Seven questions to vet a performance number before you report it.",
+    "summary": "Vet a benchmark, speedup, or regression claim with seven evidence-based questions: limiter, tuning, physical limits, errors, repeatability, end-to-end relevance, and whether the timed work actually happened."
+  },
+  "keywords": ["benchmark-checklist", "性能基准", "性能数据审查", "benchmark", "速查清单", "回归测试", "limiter"]
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "worktree-cleanup",
+  "scenario": "flow",
+  "zh": {
+    "label": "工作树与模拟器清理",
+    "tagline": "清理已合并或废弃的工作树与陈旧模拟器，每次删除都要过安全闸。",
+    "summary": "在安全闸保护下回收磁盘：先审计所有 worktree 的大小、合并状态和未提交改动，再与用户固定的会话交叉核对，确认后才删除已合并或废弃的工作树，并清理陈旧的 iOS 模拟器和缓存。",
+    "overview": [
+      "`worktree-cleanup` 用来回收磁盘：清理已合并或已废弃的 worktree，以及不再需要的模拟器、构建产物和包缓存。它是唯一一个没有代码评审兜底的 playbook——删除的是用户状态，所以流程里的每一道闸门就是评审本身。",
+      "先取证再动手：用审计脚本读取真实的 worktree 列表，按大小、年龄、合并状态、未提交改动、PR 状态和最近接触的会话分类并给出建议。但建议只是建议，用户当前固定（pinned）和活跃的会话才是权威依据，任何候选都要和它们交叉核对。",
+      "删除前要区分可恢复与不可恢复的损失：干净且已合并的 worktree 还能从分支找回，而 `wip`（有已跟踪的未提交改动）和在用中的 worktree 必须暂停并交给用户决定。"
+    ],
+    "when": [
+      "磁盘空间紧张，需要清理已合并或废弃的 worktree。",
+      "iOS 模拟器、Xcode 构建产物或包缓存占用了大量空间。",
+      "一批旧分支留下的 worktree 需要先审计，再判断哪些可以安全回收。"
+    ],
+    "how": [
+      {
+        "title": "先快照再审计",
+        "text": "记录 `df -h /`，再运行 `scripts/worktree-audit.sh`；PR 若不是针对 `origin/HEAD`，用 `-b origin/<branch>` 指定基线。脚本从 `git worktree list` 读取真实路径，按大小、年龄、合并状态、未提交改动、PR 状态和最近会话分桶给建议；转录扫描较慢，放到后台。"
+      },
+      {
+        "title": "用固定会话校正建议",
+        "text": "分桶只是建议，不是许可。从用户或侧栏取得 pinned 和活跃会话集合，逐一交叉核对候选；审计脚本可能把用户固定过的工作树标成 `safe`，以固定集合为准。"
+      },
+      {
+        "title": "怀疑时读转录核实",
+        "text": "对每个 `verify-recent-chat` 行或拿不准的条目，派 subagent 读转录，确认会话是否 pinned 或仍在进行、涉及哪些 worktree。被固定的会话会在后台往兄弟 worktree 生成 arena 和复现树，这些即使没出现在侧栏也在使用中。"
+      },
+      {
+        "title": "遇到不可逆损失就暂停",
+        "text": "`wip:N` 表示 N 处已跟踪的未提交改动：先展示 diff 并请用户决定，因为干净 worktree 还能从分支恢复，未提交的改动删了就没了。`scratch:N` 是未跟踪的丢弃物，可以删，但要列出文件名。干净、已合并且未在使用的按 Autonomy 继续；`wip` 和在用的一律暂停。"
+      },
+      {
+        "title": "按已确认清单清理",
+        "text": "对每个确认的路径执行 `git worktree remove --force <path>`；如果目录因被忽略的构建产物残留，再 `rm -rf` 后执行 `git worktree prune`。分支引用会保留，不会丢提交；最后用 `df -h /` 和重新列表确认。"
+      },
+      {
+        "title": "清理模拟器和其他缓存",
+        "text": "模拟器通常是下一个回收大头：用 `xcrun simctl` 清理测试克隆、不可用设备和旧运行时；按需再清 Xcode `DerivedData`、`iOS DeviceSupport`、Cursor 备份与快照目录，以及 pnpm、uv、brew、yarn 缓存。只清用户没说要保留的缓存。"
+      }
+    ],
+    "notes": [
+      "这是唯一会删除用户状态、却没有代码评审兜底的 playbook；上面每一道闸门就是评审。",
+      "`wip:N` 与在用中的 worktree 必须停下征求决定；不能因为审计建议标了 `safe` 就删除用户固定的工作树。",
+      "`scratch:N` 是未跟踪的丢弃物，可删，但必须列出文件名；删除前展示 `wip` 的 diff。",
+      "清理后用 `df -h /` 与重新列表确认；回复时给出前后磁盘对比、释放的空间、删除的 worktree，以及每个保留项的一句话原因。",
+      "只清理用户没有要求保留的缓存；模拟器命令包括 `xcrun simctl --set testing delete all`、`xcrun simctl delete unavailable`，旧运行时先 `xcrun simctl runtime list` 再 `runtime delete <id>`。"
+    ]
+  },
+  "en": {
+    "label": "Worktree cleanup",
+    "tagline": "Reclaim disk, but only through the safety gates.",
+    "summary": "Audits worktrees, simulators, and caches for deletion. Pinned or active chats override audit suggestions; uncommitted work and in-use trees pause for a human decision, while clean merged trees are pruned."
+  }
+}

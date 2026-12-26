@@ -1,0 +1,58 @@
+{
+  "slug": "shipping",
+  "scenario": "deliver",
+  "zh": {
+    "label": "验证并合并 PR 栈",
+    "tagline": "独立验证每个 PR，只从栈底合并连续通过的那一段，然后别碰栈。",
+    "summary": "在 PR 合并前独立验证每个改动，找出从栈底开始连续通过验证的一整段，再自底向上一笔一笔合并，直到第一个没有有效结论的 PR 为止。合并后不再改动栈，扩展范围需要新一轮验证。",
+    "overview": [
+      "`shipping` 负责真正落地：在每个 PR 合并前独立验证，只把从栈底起连续通过的那一段合并进去。核心原则是你对「什么能落地」负责——先独立验证，再从根部合并已验证的连续段，之后在落地期间保持双手离开栈。",
+      "验证结论（verdict）只能来自没写过这段代码的 agent：每个 PR 一个 Cursor cloud agent 验证者，用对应的控制技能（如 `cursor-team-kit` 的 `control-ui` 或 `control-cli`），按用户的方式在父提交与 head 之间实际运行改动，并在该 PR 上留下 `PASS`、`PASS+NOTES` 或 `FAIL`。CI 变绿或 bot 评审通过都不算结论，因为它们没有像用户那样运行改动。",
+      "结论只覆盖某个 patch，而 rebase 会让上层 PR 的 SHA 改变却不一定让检查变红，所以旧结论要先用 `git patch-id` 复核。之后按栈底到栈顶逐个合并并回读确认；栈上只有「把下一个 PR 移到合并结果上」这一处允许变动，达到连续段的顶端就停。"
+    ],
+    "when": [
+      "一个 PR 栈已经变绿，需要独立验证并按顺序合并。",
+      "需要判断哪些 PR 的验证结论在 rebase 之后仍然有效。",
+      "想让多个 PR 自底向上逐笔落地，并清楚合并停在哪一个。",
+      "合并命令可能只是入队或设置自动合并，需要确认 PR 真的已合入 trunk。"
+    ],
+    "how": [
+      {
+        "title": "逐一独立验证",
+        "text": "默认用 `gh`；若 `origin` 命令可用且 Origin 能解析仓库，所有 PR 操作改用 `origin pr`，否则留在 `gh` 并记录回退，不要求 Graphite。每个 PR 配一个没写过该代码的 Cursor cloud agent 验证者，用 `control-ui` 或 `control-cli` 等控制技能，以用户方式在父提交与 head 之间运行改动，并在该 PR 上留下 `PASS`、`PASS+NOTES` 或 `FAIL`。CI 绿和 bot 批准都不算结论。"
+      },
+      {
+        "title": "找出连续验证段",
+        "text": "从最底层未合并的 PR 往上走，遇到第一个没有 `PASS` 或 `PASS+NOTES` 的 PR 就停。它下面的 PR 构成可合并的一段，最上面那个是天花板；上方已验证的 PR 必须等待。若某个分支既不包含也不需要下面那段代码，可以移到 trunk 上单独合并，但要先拿到新结论。"
+      },
+      {
+        "title": "复核旧结论是否仍有效",
+        "text": "与当前 head 比较 `git patch-id`，判断旧结论是否仍对应这段代码。若 patch 只在测试、文档或 lint 配置上不同，且该 lane 在两个 SHA 上构建结果一致、差异都属于噪音（在结论 SHA 上构建两次也会出现，或内嵌 commit SHA），旧结论可沿用；按文件报告噪音类别。改动本身仍需新一轮检查与评审，没有构建输出的 lane（如 dev server）必须重跑。"
+      },
+      {
+        "title": "自底向上逐个合并",
+        "text": "每次只合并该段最低的未合并 PR：`origin pr merge <pr>` 或 `gh pr merge <pr> --squash`。合并后回读（`origin pr view <pr>`，或 `gh pr view <pr> --json state,mergedAt,baseRefName`），确认状态为 merged 且 base 是 trunk，而非仅入队或只设自动合并。落地后把原以该分支为 base 的下一层 PR 改指 trunk（`origin pr edit` 或 `gh pr edit --base`），把 patch 移到合并结果上并用 `--force-with-lease` 推送，再按 patch-id 规则判断旧结论是否保留；只有结论覆盖当前 head 时才用 `--auto`。"
+      },
+      {
+        "title": "落地期间别碰栈",
+        "text": "落地期间唯一允许的分支或 base 改动，就是上一步移动下一个 PR。GitHub 上用 `/loop` 配合 `scripts/watch-pr/watch-pr --queued-stack` 观察，`--stack-prs` 按自底向上传 PR 编号，每次重启 watcher 都传同一列表，直到天花板报告 `COMPLETE`；Origin 上每次 `origin pr checks <pr> --watch` 返回后重读 `origin pr view <pr> --checks`，直到天花板显示已合并。base 随父 PR 合并改为 trunk 是正常现象；合并卡住先查明原因再动手。"
+      },
+      {
+        "title": "到天花板就停",
+        "text": "到达连续验证段的顶端即停止，不再往上多合一个；扩展已验证的段需要新的结论，等于从第 1 步重新走一轮验证。"
+      }
+    ],
+    "notes": [
+      "只有没写过这段代码的独立验证者给出的 `PASS` 或 `PASS+NOTES` 才算结论；CI 绿和 bot 批准不算。",
+      "只能合并从最底层未合并 PR 起连续通过验证的一段；上方未验证的 PR 必须等待。",
+      "默认 `gh`，Origin 可用时用 `origin pr`，不要求 Graphite（`gt`）；合并命令可能只是入队或设置自动合并，必须回读确认。",
+      "rebase 后用 `git patch-id` 复核旧结论；无构建输出的 lane 或验证后漂移的内容必须重跑。",
+      "合并落地期间除移动下一个 PR 外不改任何分支或 base；合并卡住先查明原因。回复需列出已验证段与天花板、每个 PR 的结论及验证者、实际落地项及确认方式、下一个缺口需要什么。"
+    ]
+  },
+  "en": {
+    "label": "Ship a verified stack",
+    "tagline": "Verify each PR independently; land only the contiguous run bottom-up, hands off.",
+    "summary": "Independently verifies each PR with a cloud-agent verifier that did not write the code, finds the bottom-up contiguous verified run and lands it one PR at a time. Old verdicts are rechecked by patch-id."
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "recall",
+  "categories": ["writing"],
+  "core": false,
+  "zh": {
+    "label": "重建近期上下文",
+    "tagline": "从聊天记录与共享记录，找回你最近做到哪一步。",
+    "summary": "开始或继续工作前，从自己的聊天记录与共享记录（用户报告、既往修复、事故等）重建近期上下文，再对照 `git` 和 `gh` 核验实时状态，交回紧凑简报：现在到哪、有哪些问题、下一步做什么。",
+    "overview": [
+      "`recall` 用于开始或恢复工作之前：它重建你近期的工作上下文，交回紧凑简报，说明现状和下一步。它跨近期多段聊天加载工作语境，不只恢复某一次会话；只接着某一段具体聊天属于 `session-pickup` playbook，把习惯沉淀成技能用 `automate-me`，做人类可读的工作总结则是另一项任务。",
+      "上下文来自两份记录。你的聊天历史记录你做过什么、决定过什么；共享记录汇集同一份代码周围由其他人经历的事：用户反复报告的症状、上线后又回滚的修复、生产环境仍在出现的错误。其来源包括版本控制、issue tracker、聊天频道、长文档和错误跟踪系统；bug 历史很长的特性，大部分故事在那里，不能只靠个人记录重建。",
+      "它会先锁定范围：时间窗口（默认最近 7 天）、主题（如有）和默认当前工作区，再按需要并行挖掘聊天历史与共享记录，最后用实时状态核验。若你已给出完整状态（路径、分支、改动），就直接采用并跳过挖掘。"
+    ],
+    "when": [
+      "开始或恢复一项工作前，想快速弄清最近的进展与停留点。",
+      "你记得最近在多段聊天里推进过同一主题，需要把它们的工作上下文合起来。",
+      "一个功能有很长的 bug 尾巴，想同时了解用户报告、回滚和仍在发生的错误。",
+      "你想回顾本周做了什么：这是没有指定目标的纯活动回顾，可只靠自己的历史与实时状态。",
+      "准备行动前，需要一份明确列出当前状态与唯一最有用的下一步的简报。"
+    ],
+    "how": [
+      {
+        "title": "先判断是否适用",
+        "text": "恢复一段具体聊天用 `session-pickup` playbook，把习惯变成技能用 `automate-me`，人类可读的工作总结是另一项任务。若用户已给出完整状态（路径、分支、改动），直接采用，跳过挖掘。"
+      },
+      {
+        "title": "锁定搜索范围",
+        "text": "明确时间窗口（「最近」默认最近 7 天）、指定主题与工作区（默认当前活动工作区）；未经要求绝不读其他项目的 transcript，并把范围复述给用户；绝不把「全部」悄悄改成「最近 N」。"
+      },
+      {
+        "title": "并行挖掘聊天记录",
+        "text": "把聊天记录切片，交给快速、廉价模型上的并行子代理。按真实修改时间（`ls -t`）排序而非 UUID 名，先 grep 主题，再只读匹配聊天的相关区域，跳过当前聊天及 subagent、eval、test 噪声。"
+      },
+      {
+        "title": "收拢聊天发现",
+        "text": "每个子代理按同一结构每段聊天一块返回：主题、用户目标、决定、未结线索、挣扎与纠正、产出物（PR、分支等），并附聊天 UUID；原始记录留在子代理，主线程只拿发现。只有一两段聊天时直接搜索，不分发。"
+      },
+      {
+        "title": "扫描共享记录",
+        "text": "主题点名了功能、文件、子系统、领域或 bug 时（哪怕你说「我的工作」），默认按来源并行派调查子代理，问清当前状态、哪些尝试没站住、用户仍在报告什么。不可用的 MCP 跳过并说明，空结果也算发现。"
+      },
+      {
+        "title": "核验后按契约写简报",
+        "text": "用 `git` 和 `gh` 核对浮现的 PR、分支与 ticket；若答案取决于 agent 实际做了什么，读完整记录而非裁剪副本。最后按线索分组写简报：先说现状，再列进展与反复出现的问题，最后给出具体下一步。"
+      }
+    ],
+    "notes": [
+      "需用户主动输入 `/recall` 触发（原文 `disable-model-invocation: true`）；它不是常驻后台记忆，也不等于某次会话的接续。",
+      "聊天记录按原文位于 `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`，每行一条消息；共享记录依赖可用的来源与 MCP，调查子代理用 agent 模式，因为 readonly 会剥掉 MCP 访问；不可用时跳过并说明，空结果也算发现。",
+      "范围控制是硬规则：默认当前工作区与最近 7 天，未经要求不读其他项目的聊天记录，也不把「全部」偷换成「最近 N」。",
+      "输出遵守固定契约：Capsule ≤5 条；Threads 每行恰好一个状态标签（`[merged #N]`、`[open PR #N]`、`[in flight <branch>]`、`[verified, uncommitted]`、`[reverted #N]`、`[planned, not started]`）；Problems ≤5 条；Next move 一条且具体。",
+      "引用聊天发现用 UUID，引用共享记录用 PR 号、ticket ID、聊天永久链接或错误跟踪系统 issue 编号；公开输出前先清理私有上下文。"
+    ]
+  },
+  "en": {
+    "label": "Recall recent working context",
+    "tagline": "Rebuild recent context from chat history and the shared record.",
+    "summary": "Rebuilds recent working context from your chat transcripts and the shared record, verifies it against live git and tracker state, then returns a tight brief of progress and next steps."
+  },
+  "keywords": ["recall", "上下文恢复", "工作简报", "聊天记录", "共享记录", "近期进展", "接续工作", "catch up"]
+}

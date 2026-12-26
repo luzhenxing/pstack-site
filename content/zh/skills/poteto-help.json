@@ -1,0 +1,57 @@
+{
+  "slug": "poteto-help",
+  "categories": ["core"],
+  "core": false,
+  "zh": {
+    "label": "pstack 使用向导",
+    "tagline": "先告诉你该怎么用，再把一条能直接发送的 prompt 交给你。",
+    "summary": "面向 pstack 新用户和卡住用户的导览技能：先分清求助与执行，再按问题路由到正确的 skill、playbook 或指南，读取原文后给出简洁回答、一个可发送的 prompt 和公开来源链接；它不替你启动任务，需显式输入 `/poteto-help`。",
+    "overview": [
+      "`/poteto-help` 是 pstack 的随队导览，用来回答怎么安装、`/poteto-mode` 怎么开场、某个任务该用哪个 skill 或 playbook，以及运行偏离预期时怎么修。它只提供答案、一条可发送的 prompt 和原文链接，不替用户启动工作：一次 pstack 运行会花掉真实 token，是否发送应由用户决定。",
+      "它会从消息和对话里推断需求：若问题已指向明确场景，就直接进入对应章节；若还不清楚，只问一道有五个选项的选择题，并只回答用户选中的部分。随后它先读路由到的技能或指南，以原文为准，因为原文件拥有细节，也可能与本地的路由表不一致。",
+      "回答前，它只核对真正会改变答案的状态：有没有模型规则、项目有没有脚本化验证或形式化验证技能、覆盖的代码是否已经变更。若模型规则缺失且影响回答，每个对话最多问一次现在配置还是稍后再说，并把 `/setup-pstack`、成本控制或其他工具的兼容性放在具体问题的答案旁边，而不是展开成通用教程。"
+    ],
+    "when": [
+      "刚接触 pstack，不知道怎样安装、配置模型或开始第一个任务",
+      "想选一个 skill、playbook 或 principle，却不清楚哪一个适合当前情况",
+      "运行中出现模式失效、成本超预期、并行代理互相覆盖，或只得到绿灯构建结论",
+      "需要一条针对自己任务、可以直接发送的示例 prompt",
+      "想知道 Claude Code 或其他工具能用到什么程度"
+    ],
+    "how": [
+      {
+        "title": "分清求助与执行",
+        "text": "只有询问 pstack 怎么用、怎么选、出了什么问题，才按求助处理。像“用 pstack 修这个 bug”这样要求实际干活的消息不属于求助，应改按 `/poteto-mode` 推进，并提醒一次可用 Custom Mode 保持该模式。"
+      },
+      {
+        "title": "定位问题并只问关键一问",
+        "text": "先从消息和上下文推断需求；已明确就直接进入对应章节，否则给出一道五选一问题，覆盖准备环境、开始任务、选技能、修复跑偏和个性化改造，之后只回答用户选中的部分。只有模型规则、项目验证技能等状态确实会改变结论时才去核对。"
+      },
+      {
+        "title": "读原文并直接回答",
+        "text": "先读取准备引用的技能或指南，以文件内容为准；如果文件与本地路由表冲突，相信文件。回答先给结论，最多给一个放在代码块里的示例 prompt，再附上这条答案所依据的公开原文链接，问题没要求全图时保持简短。"
+      },
+      {
+        "title": "把状态和成本说清楚",
+        "text": "若用户还没生成模型规则且问题确实依赖它，只问一次想要现在配置还是稍后；现在配置就提供 `/setup-pstack` 同时继续回答，稍后就答完并注明默认模型会保持到运行该命令。谈成本时说明额外 token 花在子代理和评审面板上，以及如何降低预算或模型。"
+      },
+      {
+        "title": "交付 prompt 而不代跑",
+        "text": "最后只把答案、至多一个改编自 `references/recipes.md` 的示例 prompt 和对应文件链接交给用户，让用户自己发送。即使已经给了完整操作命令，也不要在求助回合里启动 token 消耗型任务；只有用户明确要求实际执行时才转换模式。"
+      }
+    ],
+    "notes": [
+      "`disable-model-invocation: true`：仅在用户主动输入 `/poteto-help` 时运行，模型不会自行调用。",
+      "面对求助不要开跑；但要求实际干活的请求不是 help 问题，应按 `/poteto-mode` 执行，并提醒一次 Custom Mode。",
+      "引用前读原文并公开来源：链接以 `https://github.com/cursor/plugins/blob/main/pstack/` 开头拼接路径；本地路由与原文冲突时以原文为准。",
+      "安装本身不启用任何技能，只有 `/setup-pstack` 会从用户的话里自动加载；新模型规则只对新聊天生效。Claude Code 使用 `pstack:` 前缀，例如 `/pstack:poteto-mode`；其他支持 Agent Skills 的工具可能缺少 Cursor 子代理、Custom Mode 与 `/loop`。",
+      "不要在 help 中把非 pstack 命令算进来：`/deslop`、`control-ui`、`control-cli` 来自 `cursor-team-kit`，`/loop`、`/create-skill` 是 Cursor 内置，`/orchestrate` 不属于 pstack；playbook 是 mode 内的步骤，不是斜杠命令。"
+    ]
+  },
+  "en": {
+    "label": "pstack help guide",
+    "tagline": "Answers pstack questions, suggests the right entry, and hands back a prompt.",
+    "summary": "A short guide to pstack setup, skills, playbooks, and recovery. It answers the question, links the source, and provides one prompt without starting the task."
+  },
+  "keywords": ["poteto-help", "pstack 帮助", "使用向导", "技能选择", "安装配置", "问题排查"]
+}

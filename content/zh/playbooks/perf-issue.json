@@ -1,0 +1,52 @@
+{
+  "slug": "perf-issue",
+  "scenario": "measure",
+  "zh": {
+    "label": "性能问题",
+    "tagline": "先量基线，按证据定位并修复，再用测量证明收益。",
+    "summary": "面向一次性的性能变慢：先采集并审核基线 trace，按性能心法从最便宜的手段试起，基于 trace 规划修复，再用修复后的 trace 对比证明收益，并把测量写进 PR。",
+    "overview": [
+      "Perf issue 处理一次性的、已经被测量到的性能问题：追踪变慢的原因，并对照基线改进。它和 Bug fix 的区别在于核心产物是一套测量叙事——每个修复都要绑定一次测量，不能只读源码而不去实测。",
+      "核心原则是「You own the measurement story. Plan, review, verify the numbers.」：基线 trace 和之后每个数字都要用 benchmark-checklist 审核；没跑过就不要断言性能上限。修复时按性能心法从最便宜的手段试起，某一步达标就停，不再加码。"
+    ],
+    "when": [
+      "有一处已测量到的性能变慢，需要对照基线追踪并修复。",
+      "已有基线 trace，需要基于它提出假设并验证修复收益。",
+      "怀疑某段代码是热点，但必须实测，不能靠读源码下结论。",
+      "修复后需要给出基线数字、修复后数字与差值。"
+    ],
+    "how": [
+      {
+        "title": "采集并审核基线",
+        "text": "在匹配的表面上通过对应的 control 技能采集基线 trace，并用 benchmark-checklist 技能审核基线以及之后的每一个数字，确保前后比较站得住脚。"
+      },
+      {
+        "title": "按性能心法提假设",
+        "text": "追踪代码为假设找依据，但没实际跑过就不下性能上限的结论。按性能心法从便宜到贵依次尝试：不做、不重复做、少做、晚点做、趁人不注意时做、并发做、更便宜地做；较早的一招达标就停止。"
+      },
+      {
+        "title": "规划并实施修复",
+        "text": "按 trace 规划修复；跨函数边界先用 architect 定形状。实现交给 subagent，用配置的 perf-issue 模型（默认 `claude-opus-5-5-xhigh-fast`），审查 diff 并采集修复后的 trace；每次尝试验证过再试下一个。"
+      },
+      {
+        "title": "对比并证明收益",
+        "text": "解析并对比前后产物，比如转成 sqlite 再做 diff。「Inconclusive」或不在同一表面的结果都不算通过，要明确标注出来。"
+      },
+      {
+        "title": "写进 PR 并收尾",
+        "text": "在 PR 中引用测量结果，然后运行 Opening a PR。回复中给出基线数字、修复后数字、差值和产物路径。"
+      }
+    ],
+    "notes": [
+      "目标是一次性修掉某处变慢；若要围绕一个指标持续迭代逼近目标，改用 Hillclimb playbook。",
+      "每个修复都要绑定测量；没有实际运行就不要声称性能上限，也不要只读源码代替实测。",
+      "「Inconclusive」或换了表面的结果不算通过，必须标注；基线和每个后续数字都要经过 benchmark-checklist 审核。",
+      "跨函数边界的修复先走 architect；流程最后由 `Opening a PR` 收尾，PR 中要引用测量结果。"
+    ]
+  },
+  "en": {
+    "label": "Perf issue",
+    "tagline": "Measure a baseline, fix from evidence, verify the numbers.",
+    "summary": "Trace a measured performance problem against an audited baseline trace. Apply the cheapest effective optimization first, delegate the fix, compare before and after artifacts, and cite the measurement in the PR."
+  }
+}

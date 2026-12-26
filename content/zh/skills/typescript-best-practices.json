@@ -1,0 +1,63 @@
+{
+  "slug": "typescript-best-practices",
+  "categories": ["build"],
+  "core": false,
+  "zh": {
+    "label": "把类型当作约束",
+    "tagline": "让非法状态写不出来，把强转和宽松类型挡在边界之外。",
+    "summary": "TypeScript 类型纪律规则表：用可辨识联合体和构造式建模消灭非法状态，外部数据先是 unknown 并在边界解析，收窄优先于 as，类型优先从 schema 与既有类型派生。",
+    "overview": [
+      "这份 skill 把「类型系统纪律」落到 TypeScript 写法上：原文说它在阅读或编辑任何 `.ts`、`.tsx` 文件时适用，`paths` 也只列这两种文件。它要求先应用 `type-system-discipline` 原则 skill，再用一份规则表指导类型设计、收窄与边界验证。",
+      "建模上，它主张用带 `kind` 字面量判别字段的可辨识联合体表达变体，不用可选字段袋；用 `[T, ...T[]]` 表示非空、`[T, T][]` 表示偶数长度、`start` 加 `duration` 表示区间等构造式建模，让非法值根本构造不出来，而不是事后补运行时守卫。",
+      "边界上，外部数据一律是 `unknown`；解析发生在数据进入处，结果是具名领域类型，`Record<string, unknown>` 之类的宽类型止步于此，内部信任类型。手写逐属性守卫前，优先用仓库的运行时 schema 库并从 schema 推导类型，如 `z.infer`；`as` 只在验证后允许。",
+      "收窄时按判别字段 `switch`、`in`、`typeof`/`instanceof`、用户定义的类型守卫、`as` 的顺序选；守卫必须真的验证，并命名为 `isX` 或 `hasX`。`satisfies` 优于 `as`，因为它能在不放宽字面量类型的前提下校验值。"
+    ],
+    "when": [
+      "正在阅读或编辑任何 `.ts`、`.tsx` 文件，想核对类型写法是否守住纪律。",
+      "要为多种变体的状态建模，不确定该用可选字段还是可辨识联合体。",
+      "需要校验外部输入（如接口响应、配置或用户数据），想决定 schema、类型守卫与强转的取舍。",
+      "正在写品牌类型、类型守卫、穷尽检查，或想用 `satisfies` 替代 `as`。",
+      "想清理 `any`、未经验证的强转，或担心 `Record<string, unknown>` 扩散进内部代码。",
+      "在写测试或日志代码，想按原文偏好选择真实测试原语和结构化遥测。"
+    ],
+    "how": [
+      {
+        "title": "先应用原则 skill",
+        "text": "先应用 `type-system-discipline` 原则 skill，再套用这份 TypeScript 规则表；原文说规则表是原则在语法层面的落地。"
+      },
+      {
+        "title": "让形状表达约束",
+        "text": "用带 `kind` 判别字段的可辨识联合体建模变体，别用可选字段袋；用 `[T, ...T[]]`、`[T, T][]`、`start` 加 `duration` 这类构造式建模让非法值造不出来。"
+      },
+      {
+        "title": "在边界收住宽类型",
+        "text": "外部数据是 `unknown`，在边界解析成具名领域类型，`Record<string, unknown>` 止于解析处，内部信任类型。手写逐属性守卫前，先用仓库的 schema 库推导类型，如 `z.infer`。"
+      },
+      {
+        "title": "收窄与守卫要验证",
+        "text": "不要 `as` 强转，只在验证后使用。收窄按 `switch`、`in`、`typeof`、用户守卫、`as` 排序；守卫要真验证，命名 `isX`/`hasX`；品牌类型由验证型守卫产生，绝不来自 `as`。"
+      },
+      {
+        "title": "穷尽检查与参数",
+        "text": "在 default 分支内联 `const _exhaustive: never = x;`，让新增变体触发编译错误。参数默认传对象让顺序自解释，逐帧渲染、tokenizer、parser 等热点路径可跳过。"
+      },
+      {
+        "title": "真实测试与结构化日志",
+        "text": "测试别 mock 本地能运行的东西：用框架的真实测试原语并检查泄漏与可释放性，在运行中的构建里验证 UI，只 mock 跑不了的。日志用结构化 logger，带足定位上下文，出货代码不留 `console.log`。"
+      }
+    ],
+    "notes": [
+      "原文 description 限定在阅读或编辑任何 `.ts`、`.tsx` 文件时使用，frontmatter 的 `paths` 为 `**/*.ts` 与 `**/*.tsx`；同时标记了 `disable-model-invocation: true`，需要用户主动调用 `/typescript-best-practices`。",
+      "原文要求先应用 `type-system-discipline` 原则 skill，本文只展开 TypeScript 规则表；它没有指定必须安装某个 schema 库或测试框架：先用仓库已有的运行时 schema 库（示例为 `z.infer`）并从 schema 推导类型，测试用框架自带的真实测试原语（带泄漏/可释放性检查）并在运行中的构建中验证 UI，只 mock 本地跑不了的东西。",
+      "原文末尾给出示例位置 `references/patterns.md`，但本次同步的原文快照只包含规则表，没有收录该参考文件，具体示例未在本站呈现。",
+      "其余规则细节：`T[]` 只要其上每个操作都保持全函数就保留，只有松散类型逼你写 `!`、强转或「不应发生」的抛错时才加强为 `NonEmpty<T>`；对象参数在逐帧渲染、tokenizer、parser 等热点路径可跳过；`as` 只在验证之后允许。收窄优先级：判别字段 `switch` > `in` 运算符 > `typeof`/`instanceof` > 用户定义类型守卫 > `as`；守卫命名 `isX` 或 `hasX`，必须真验证；品牌类型写成 `& { readonly __brand: \"X\" }`，在边界校验一次，且必须来自验证型守卫（`input is AgentId`），绝不来自 `as`。",
+      "类型派生与反模式：声明新 interface 之前先用 `Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof`。原文视为反模式的做法包括：可选字段袋、未经验证的 `as`、说谎的类型守卫、把 `Record<string, unknown>` 带进内部代码、出货代码里的 `console.log`，以及 mock 掉本地本来能运行的东西；外部数据应为 `unknown`，每条 `as` 都被当作等待发生的运行时崩溃。"
+    ]
+  },
+  "en": {
+    "label": "TypeScript type discipline",
+    "tagline": "Model illegal states out of existence and validate at the boundary.",
+    "summary": "A rule table for reading and editing TypeScript: discriminated unions, constructive modeling, verification-first narrowing, and schema-derived types. External data starts as unknown and is parsed into named domain types at the boundary."
+  },
+  "keywords": ["typescript-best-practices", "TypeScript", "类型系统", "可辨识联合体", "类型守卫", "品牌类型", "类型安全"]
+}

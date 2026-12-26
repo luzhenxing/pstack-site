@@ -1,0 +1,57 @@
+{
+  "slug": "hillclimb",
+  "scenario": "measure",
+  "zh": {
+    "label": "指标爬坡",
+    "tagline": "围绕一个指标持续假设、实测、保留或回退，直到达标。",
+    "summary": "面向围绕单一可度量指标、对着目标持续迭代的场景。每一轮只提一个假设、只改一处，用冻结的测量工具对比前后结果并跑回归门禁：达标且门禁仍绿才保留并提交，否则完整回退。",
+    "overview": [
+      "Hillclimb 用于围绕一个可度量指标持续、迭代地改进，直到达到目标。一次性的修复属于 Bug fix 或 Perf issue；Hillclimb 是一套反复试验的循环，你负责指标与实验的完整性，监督并审查每次尝试，把具体改动委托给 subagent。",
+      "核心纪律是「一次改动、一次测量，保留或回退」：绝不堆叠未经验证的改动，也绝不凭读代码宣布收益，必须实测（prove-it-works）。正确性和简洁性优先于数字：破坏行为的「收益」要回退，能保持数字的简化则保留。"
+    ],
+    "when": [
+      "需要围绕一个指标持续多轮迭代，直到达到某个目标。",
+      "要验证一连串优化假设，每轮都要求前后测量与回归结果。",
+      "需要一份记录每次尝试（假设、改动、前后数字、保留或回退）的决策日志。",
+      "一次性的缺陷修复或变慢优化不在此列，应走 Bug fix 或 Perf issue。"
+    ],
+    "how": [
+      {
+        "title": "定指标与停止条件",
+        "text": "先摸清负载与架构，选一个能复现用户抱怨的用例；复现不了就先修复现，别急着爬坡。再定一个指标、变好的方向，以及把目标与最少尝试次数配对的停止条件（如「至少提升 50% 且至少 10 轮」），免得早期侥幸收益提前收工；数字用用户给的，否则先商定。"
+      },
+      {
+        "title": "造尺子并冻结",
+        "text": "搭建测量工具并证明其灵敏度，经 benchmark-checklist 审核后冻结。它要打印错误计数与完成的工作量；用对照的真实负载确认目标用例复现症状、更简单的用例能区分。分辨不了就改负载或指标。冻结后一条可重复命令输出指标，采样足够压过噪声（N 次中位数，而非单次）。"
+      },
+      {
+        "title": "记基线与决策日志",
+        "text": "改动前先记录基线指标并跑绿回归门禁（必须一直通过的测试）。按 show-me-your-work 建 gitignore 的 `decision.tsv`：每次尝试一行，含 id、假设、改动、before、after、delta、tests、verdict（保留或回退）、note；每次尝试前先读它。"
+      },
+      {
+        "title": "单假设迭代",
+        "text": "每轮只验一个假设：让它扎根架构模型并点名具体机制（如「把 X 移出启动路径，因为挡首屏」），而不是「试试加缓存」。改动交给 subagent 并审查 diff，用冻结工具测前后并跑回归门禁：越过噪声且门禁绿才接受，否则完整回退；每个接受的修复单独提交，保留或回退都记日志。"
+      },
+      {
+        "title": "越过平台期再停",
+        "text": "停滞或连续几次被拒时，换一类、组合接近成功的方案、重读源码或更彻底地试，先越过第一个平台期；正确性与简洁性高于数字，破坏行为的收益要回退。目标达成即停，或剩余想法收益太小、不值成本时停；不放宽条件凑目标，也别在还有廉价假设时放弃；卡住就如实说明。"
+      },
+      {
+        "title": "开 PR 收尾",
+        "text": "按接受提交落地顺序堆叠，运行 Opening a PR。回复里给出指标与目标、从基线到最终的百分比变化、迭代次数（保留与回退各多少）、每条被接受的修复一行、`decision.tsv` 路径，以及再推一步时最想试的想法。"
+      }
+    ],
+    "notes": [
+      "职责：你负责指标与实验完整性，监督、审查并委托尝试；由配置的 hillclimb 模型 subagent（默认 `claude-opus-5-5-xhigh-fast`）动手，你审查 diff 而不亲自敲。",
+      "一次性修复属于 Bug fix 或 Perf issue。性能类假设按 Perf issue 中心法的顺序排，但只借顺序，不借其停止规则；无人值守时只借用 Autonomous run 的唤醒机制，不用它的停止规则。",
+      "每轮先检查再进入下一轮（sequence-verifiable-units）：只保留越过噪声且回归门禁绿的改动；每个接受的修复一个提交，只 `git add <files>`、绝不 `-A`；独立假设可各在自己的 worktree 并行。",
+      "`decision.tsv` 放在版本库之外（gitignored）。不要为了达标而放宽停止条件，也不要堆叠未测试的改动或凭代码审查宣布收益。",
+      "停在停止条件满足时，或剩余想法只剩边际收益、不值成本时；卡住要如实上报而不是空转。"
+    ]
+  },
+  "en": {
+    "label": "Hillclimb",
+    "tagline": "One change, one measurement: keep the win or revert it.",
+    "summary": "Sustained, scientific improvement of one metric against a target. Each iteration tests one hypothesis with before-and-after measurement, keeps only wins that clear noise and the regression gate, and reverts everything else."
+  }
+}

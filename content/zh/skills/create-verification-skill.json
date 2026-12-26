@@ -1,0 +1,44 @@
+{
+  "slug": "create-verification-skill",
+  "categories": ["review"],
+  "core": false,
+  "zh": {
+    "label": "生成项目验证技能",
+    "tagline": "没有脚本能证明应用行为？为仓库生成可复跑的验证 skill。",
+    "summary": "当项目还没有脚本化的方式证明 UI、CLI 或服务行为时，这个 skill 先读仓库，再生成项目本地的 `.cursor/skills/verify-<app>/`：包含启动、健康检查、驱动、取证、清理的说明与一份初始功能地图，并亲自跑通其中一个功能后才交付。",
+    "overview": [
+      "create-verification-skill 解决“项目没有脚本化方式证明应用行为”的问题：它生成一个项目本地的验证 skill（`.cursor/skills/verify-<app>/`），让后续 agent 能启动真实应用、按用户路径操作功能并截取证据。产出写给下一个冷启动、任务进行中、从没见过这个应用的 agent，而不是写给人看的入门文档。它负责从无到有生成并亲手证明这份 skill；之后应用演进时的维护交给 `/maintain-verification-skill`。",
+      "它先“面试仓库”而不是面试用户：从代码库回答用户实际接触的 surface（web UI、CLI/TUI、desktop app、API、mobile app、library，有多个时选主入口并记录其余）、本地如何启动、能用程序怎样驱动、可采集哪些证据、能否并行运行两个实例；只有代码里看不出来的事才问用户。驱动优先复用现有 harness，如 Playwright/Cypress specs、expect 脚本、PTY helper、可 curl 的端点和 debug port，没有才选通用配方。若仓库当前构建或启动不起来，先修好或精确报告，因为基于坏基线写出的 skill 会教错步骤。",
+      "生成的 `SKILL.md` 带 YAML frontmatter（`name: verify-<app>` 和写明应用、surface 与何时使用的 `description`，缺了 frontmatter skill 不会注册），正文全部基于调研、不留占位符，包含 Launch（精确启动命令、就绪判据、从空数据目录完成初始化与 teardown）、Doctor（只读检查实例是否值得驱动）、Drive（仓库真实命令与稳定 selector）、Evidence（真实用户路径、动作与结果状态、副作用，以及 dry-run 实际跳过了什么）、Cleanup（只杀自己启动的实例，保留证据）和 Helpers（可执行脚本及调用方式）。",
+      "它还会种下功能地图：`features/README.md` 加每个用户可见功能一个文件（起步瞄准 top 3–5 个），固定四个 H2：`Sub-features`、`How to get to it (user POV)`、`Driving it with <harness>`、`Gotchas`。交付前必须按生成的说明端到端跑一次：launch、doctor、驱动一个已映射功能、取证、清理，并确认清理后证据仍在；没执行过的生成物只是草稿。生成器面向任何语言、框架或平台，但产物绑定当前仓库的调研结果；换应用、平台或语言要重新为那个仓库生成。"
+    ],
+    "when": [
+      "项目没有任何脚本化方式来证明 UI、CLI、API 或服务行为。",
+      "你想为仓库做一套可复跑的 `verify-<app>` 本地 skill，让后续 agent 能按用户路径驱动应用并取证。",
+      "项目已有零散测试（如 Playwright/Cypress specs、expect 脚本、curl 命令），但缺少统一的启动、驱动、取证与清理说明。",
+      "你接手一个多 surface 的仓库（例如同时有 web UI 和 CLI），需要先为主入口建立验证基线并记录其余。",
+      "你希望验证说明按项目实际命令和选择器来写，而不是泛用模板。"
+    ],
+    "how": [
+      { "title": "调研仓库而非用户", "text": "从代码库回答 surface、启动方式、驱动方式、可观察证据和隔离能力，只问用户无法观察的事；启动优先用仓库自己的 dev 命令，记下端口、env vars、seed data 和 auth；驱动先找现有 harness，没有才用 browser/CDP、tmux/PTY、纯 HTTP 等通用配方。" },
+      { "title": "先处理启动基线", "text": "如果 checkout 按现状构建或启动不了，先修好或精确报告，再生成 skill。无关的缺失资产挡住启动时（如 API 从不提供的静态目录或示例配置），生成的 skill 可以创建它，但须明确标为验证脚手架并在清理时移除。" },
+      { "title": "写项目本地 SKILL.md", "text": "写入 `.cursor/skills/verify-<app>/SKILL.md`，带 `name`、`description` frontmatter 和全部基于调研的 Launch、Doctor、Drive、Evidence、Cleanup、Helpers 各节，不留占位符；驱动优先稳定句柄（ARIA label、data 属性、prompt 字符串、路由）而非坐标与 Tab 顺序；清理只杀自己启动的实例且保留证据。" },
+      { "title": "种下功能地图", "text": "创建 `.cursor/skills/verify-<app>/features/README.md` 索引和起步 top 3–5 个用户可见功能的文件，固定 `Sub-features`、`How to get to it (user POV)`、`Driving it with <harness>`、`Gotchas` 四个 H2；种子数据缺少前提时旅程要报失败并把原因写进该功能的 Gotchas，不能削弱旅程来让它通过。" },
+      { "title": "亲手端到端跑一次", "text": "按生成的说明执行 launch、doctor，驱动一个已映射功能，采集证据并清理，确认清理后证据仍在原命名位置；每次失败迭代后也运行生成的清理，修好后重跑。只在替身环境验证过时，列出替身做过而真实目标不会做的每一步，这些步骤在真实目标跑通前不算已验证。" },
+      { "title": "交出维护入口", "text": "把用户指向 `/maintain-verification-skill`，用于应用变化后保持功能地图诚实；只有用户主动询问时才建议维护频率。" }
+    ],
+    "notes": [
+      "需要用户主动输入 `/create-verification-skill` 触发；原文设置了 `disable-model-invocation: true`，模型不会自行发起。",
+      "生成物位于 `.cursor/skills/verify-<app>/`，写给下一个冷启动的 agent 而不是人类入门读者；没有执行过的生成 skill 只是草稿，交付前必须至少端到端证明一个已映射功能。",
+      "生成器适用于任何语言、框架或平台，但产物高度绑定当前仓库的命令、端口、选择器和功能地图；换应用、语言或平台需要单独为那个仓库运行生成，不能把一份 skill 直接当作通用的跨项目模板。",
+      "分工：create 负责首次生成与交付验证；之后的漂移维护交给 `/maintain-verification-skill`（维护对象也可以是任何带 feature map 的项目本地验证 skill）。",
+      "在替身环境（如用容器代替全新 VM、用本地栈代替远端）里证明过时，替身独有的准备步骤仍然未验证；隔离做不到两个实例并行时，生成的 skill 要明确写出拒绝同时驱动共享实例。"
+    ]
+  },
+  "en": {
+    "label": "Generate a local verification skill",
+    "tagline": "Generate a project-local skill that drives your real app and captures proof.",
+    "summary": "Generate a project-local verification skill for any language or platform. It documents launching, doctoring, driving, capturing evidence, and cleaning up the real app, seeds a feature map, and is proven before handoff."
+  },
+  "keywords": ["create-verification-skill", "验证技能生成", "项目本地验证", "feature map", "验收测试", "端到端验证", "UI 验证", "CLI 验证"]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F4EFE5" />
+    <meta
+      name="description"
+      content="pstack 中文指南：把 Lauren Tan（poteto）的 pstack 工程技能整理成可随手翻阅的中文手册。36 个 skills、22 个 playbooks、24 条 principles。非官方项目。"
+    />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <title>pstack 中文指南 · 想走得快，先扎得深</title>
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('pstack-theme')
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          document.documentElement.dataset.theme = theme
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#17140F' : '#F4EFE5')
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('pstack-locale')
+          var locale = saved === 'zh' || saved === 'en' ? saved : null
+          if (!locale) {
+            var languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]
+            var preferred = ''
+            for (var i = 0; i < languages.length; i++) {
+              if (typeof languages[i] === 'string' && languages[i].trim()) {
+                preferred = languages[i].trim().toLowerCase()
+                break
+              }
+            }
+            locale = preferred.indexOf('zh') === 0 ? 'zh' : 'en'
+          }
+          document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en'
+          document.documentElement.dataset.locale = locale
+          if (locale === 'en') {
+            document.title = 'pstack Guide · Move fast, go deep'
+            var description = document.querySelector('meta[name="description"]')
+            if (description) {
+              description.setAttribute(
+                'content',
+                'An unofficial field guide to Lauren Tan’s (poteto) pstack engineering skills: 36 Skills, 22 Playbooks, and 24 principles. When to use each, how it works, and why it matters.',
+              )
+            }
+          }
+        } catch (error) {
+          document.documentElement.lang = 'zh-CN'
+          document.documentElement.dataset.locale = 'zh'
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

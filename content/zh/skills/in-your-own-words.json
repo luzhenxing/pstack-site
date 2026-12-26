@@ -1,0 +1,46 @@
+{
+  "slug": "in-your-own-words",
+  "categories": ["core"],
+  "core": false,
+  "zh": {
+    "label": "复述目标与问题",
+    "tagline": "动手之前，先用自己的话说清目标与问题。",
+    "summary": "一个极简的对齐检查：在动手前，让 agent 用自己的话复述它理解的目标和你正试图解决的问题，帮助你看出理解是否有偏差，再决定怎么继续。原文没有定义模板或确认流程，需显式输入 `/in-your-own-words` 才会运行。",
+    "overview": [
+      "`/in-your-own-words` 是一个极简的对齐检查：它只要求 agent 用自己的话，说出它认为你的目标是什么，以及你正试图解决什么问题。它不替用户执行任务，也不提供分析框架、检查表或输出模板；整个技能正文只有这一句要求。",
+      "它的用途是在任务开始前把理解摊开：agent 先回放它认为的目标与问题，你再看这份理解是否贴合本意。原文没有规定必须等待确认，也没有定义纠偏、重试或多轮对话流程；它更不是硬性的执行门禁。前置声明 `disable-model-invocation: true` 说明它只能由用户主动触发，模型不会自动加载。"
+    ],
+    "when": [
+      "任务较长或需求模糊，想在动手前确认 agent 是否理解你的目标",
+      "agent 可能理解偏了，需要它先复述问题再继续",
+      "把任务交给新 agent 或切换上下文前，希望先回放目标与问题",
+      "你想直接看到 agent 的理解，而不是先读一份长方案"
+    ],
+    "how": [
+      {
+        "title": "在任务前显式调用",
+        "text": "由你输入 `/in-your-own-words`，并附上当前任务或请求。该技能标有 `disable-model-invocation: true`，只能由用户主动触发，不会由模型自动运行；它只要求复述，不等于开始执行任务。"
+      },
+      {
+        "title": "重述你真正要的目标",
+        "text": "agent 用自己的措辞说出它认为你想达成什么，而不是逐字复读请求。原文只规定了这一项理解检查，没有规定必须分点、必须多长，或先展示思考过程。"
+      },
+      {
+        "title": "说出它理解的问题",
+        "text": "在同一份复述里，还要说明它认为你正试图解决什么问题。原文没有规定复述后必须停下等待确认，也没有给出用户纠正后的固定流程，因此把哪些地方看作偏差由你判断。"
+      }
+    ],
+    "notes": [
+      "`disable-model-invocation: true`：必须由用户主动输入 `/in-your-own-words` 才运行，模型不会自行调用；它不是独立 CLI，而是在已有 agent 对话中执行。",
+      "技能只要求复述目标与问题，没有输出模板、评分标准、确认门禁或后续行动指令，不要把这些说成原文规定。",
+      "“在任务开始前使用”来自 README 的用途说明；原文没有定义发现偏差后是否必须停止或重写目标的流程。",
+      "原文极短，只有这一句要求；任何具体版式、额外检查或后续步骤都属于使用约定，不是技能本身的内容。"
+    ]
+  },
+  "en": {
+    "label": "Restate goals and problems",
+    "tagline": "Say back the goal and problem before starting.",
+    "summary": "A minimal alignment check: the agent restates its understanding of the user's goal and the problem being solved before work starts. It defines no template or confirmation gate."
+  },
+  "keywords": ["in-your-own-words", "复述目标", "复述问题", "对齐检查", "理解确认"]
+}

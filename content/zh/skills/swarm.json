@@ -1,0 +1,62 @@
+{
+  "slug": "swarm",
+  "categories": ["parallel"],
+  "core": true,
+  "zh": {
+    "label": "并行分片与竞速",
+    "tagline": "把工作拆成多个并行分片或竞速赛道，最后收成一份报告。",
+    "summary": "把任务拆成多个分片并行覆盖，或让多名 worker 在相同简报下竞速，再把结果收敛成一份综合报告。它要求先定完成谓词、分片或竞速规则、worker 模型与输出位置；汇集时核对证据，把缺 SHA、缺测量方法的记录视为缺口并最多重派一次。需显式输入 `/swarm`。",
+    "overview": [
+      "`/swarm` 面向需要并行覆盖或竞速的任务：把一个目标切成不同分片，或者让 N 个 worker 拿相同简报赛跑，也可以混合两种形态，最后只交回一份汇总报告。它和 `/arena` 的差别在于，arena 让候选解同一题再择优嫁接成一个成品，swarm 则对分片或赛道做覆盖、比较与聚合，不把原始 worker 输出粘贴成报告。",
+      "开始前先写清完成谓词以及要返回的产物或报告，再选形态：分片覆盖、同题竞速，或两者混用。凡涉及竞速或混合形态，必须在派发前声明采用 `first pass`、`rank all` 还是 `best-of`。worker 模型按 `swarm workers` 规则选择，没有规则时用默认值，`auto` 与 `inherit-parent` 让 worker 跑父模型；每个 worker 的推理力度按任务难度设定。",
+      "每份 worker 简报都要能独立成立，包含目标、范围、具体分片或赛道、验证方式与报告要求。结果使用 `PASS`、`ISSUES` 或 `BLOCKED` 并附证据；能证明缺陷时必须列出所有可证明的问题，而不是只报第一个。给 worker 自己的可写输出；验证或测量提交时，简报要写明准确 SHA，测量还要写明样本数、单样本定义和顺序。",
+      "汇总时读取终态结果，缺 SHA 或缺测量方法的记录先不采信，只重派一次，再缺就记录 gap；gap 不算通过，覆盖形态的每个必需分片都必须有结果，竞速形态严格套用事先定好的规则。最终只交一份对话内报告，包含结果表、问题一句话摘要、缺口或掉队情况，以及所用竞速规则，不贴原始 worker 输出。"
+    ],
+    "when": [
+      "任务可切成互不重叠的多个分片，需要并行覆盖与汇总",
+      "同一任务希望多个 worker 竞速，并提前决定先过、排名还是择优",
+      "需要并行检查、测量或验证多组提交，且要求逐项留下证据",
+      "想探索多个方向或跑不同模型的竞速，最后只读一份汇总报告",
+      "长任务需要多个 worker 分头干，再由主线程汇聚结果"
+    ],
+    "how": [
+      {
+        "title": "显式调用并写清完成谓词",
+        "text": "由你输入 `/swarm` 并给出任务。它先建好四阶段 todolist，再明确什么情况算完成，以及这次 swarm 必须交回的产物或报告是什么；没有可判定的完成标准，后面就无法判断覆盖是否充分或竞速谁胜出。"
+      },
+      {
+        "title": "选择分片、竞速或混合",
+        "text": "决定并行形态：按切片分工覆盖、用同一简报让 N 个 worker 竞速，或把两者混用。只要含竞速，就必须在启动前定好选法：`first pass` 取首个通过，`rank all` 排全序，`best-of` 取最优；比赛开始后再定规则不算数。"
+      },
+      {
+        "title": "配置 worker、模型与隔离输出",
+        "text": "按 `swarm workers` 规则选模型，缺失时用默认值；`auto` 或 `inherit-parent` 跟随父模型，模型竞速事先点名各赛道模型，并按任务难度设推理力度。每个 worker 写文件时要有独立可写输出。默认使用 `generalPurpose` 的云端后台 worker，只有需要访问本机资源时才用本地。"
+      },
+      {
+        "title": "一次派发自包含简报",
+        "text": "在同一条消息里以后台方式启动全部 worker。每条简报都自包含：目标、范围、确切分片或赛道、如何验证、要报告什么；验证或测量提交时写明准确 SHA，测量还要写清样本数、单样本定义与顺序。要求返回 `PASS`、`ISSUES` 或 `BLOCKED` 并附证据；能证明缺陷就列全，不只报第一个。"
+      },
+      {
+        "title": "汇总结果并只重派一次",
+        "text": "读取终态结果。某份结果若没有记录简报要求的 SHA 和测量方法，先丢弃并重派该 worker 一次；第二次仍缺就记为 gap，缺口不算通过。覆盖要求每个必需分片都有结果；竞速套用事先声明的 `first pass`、`rank all` 或 `best-of`。掉队者按 N-1 继续并注明。"
+      },
+      {
+        "title": "交付一份综合报告",
+        "text": "把所有 worker 的结果整合成一份对话内报告，至少包含结果表、每个问题的一句话摘要、缺口或掉队情况，以及本次使用的竞速规则。报告面向读者而不是复制终端：不贴 worker 原始转储，也不把未覆盖的分片或缺失证据包装成成功；有缺陷就如实列出，有阻塞就单独标明。"
+      }
+    ],
+    "notes": [
+      "`disable-model-invocation: true`：作为独立技能，必须由用户显式输入 `/swarm`，模型不会自行触发；在已启动的 `/poteto-mode` 流程中，则由它按 fan-out 等步骤路由调用。",
+      "它不是 arena：arena 让多个候选解同一份简报，再择优嫁接成一个合成成品；swarm 把工作拆成互不重叠的分片或竞速赛道，只汇聚成一份报告，不粘贴原始输出。",
+      "worker 模型默认从 `~/.cursor/rules/pstack-models.mdc` 的 `swarm workers` 行读取，规则或该行缺失时用 `claude-opus-5-5-high-fast`；`auto` 或 `inherit-parent` 不传 model、跟随父模型。slug 被拒时回退默认值并说明，默认值也被拒则按报错用同家族最近的有效项。",
+      "一次消息里同时启动全部 worker：`subagent_type: generalPurpose`、默认 `environment: \"cloud\"`、`run_in_background: true`；只有需要访问用户电脑上的资源才改 `local`，从非默认已推送分支起步用 `cloud_base_branch`。每份简报自包含；有 worker 掉队时按 N-1 继续并记录。",
+      "报告状态只用 `PASS`、`ISSUES`、`BLOCKED` 并附证据，能证明的缺陷要全部列出。缺简报要求的 SHA 或测量方法的结果要丢弃并只重派一次，第二次仍缺就记 gap；gap 永远不算通过，最终报告须含结果表、问题简述、缺口或掉队、所用竞速规则。"
+    ]
+  },
+  "en": {
+    "label": "Parallel slices and races",
+    "tagline": "Fan out workers, collect evidence, and return one report.",
+    "summary": "Fans out parallel workers across independent slices or identical race briefs, then aggregates their evidence into one report. Missing SHAs, measurement methods, or required slices remain gaps, never passes."
+  },
+  "keywords": ["swarm", "并行分片", "并行竞速", "多代理汇总", "覆盖验证", "竞速规则"]
+}

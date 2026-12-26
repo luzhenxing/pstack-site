@@ -1,0 +1,62 @@
+{
+  "slug": "statechart",
+  "categories": ["review", "build"],
+  "core": false,
+  "zh": {
+    "label": "模型与证明图解",
+    "tagline": "把形式模型和证明画成图，标出破坏点与未证明缺口。",
+    "summary": "检查 TLA+ 模型或 Lean 4 证明，并输出 Mermaid 图与报告：前者标出规则破坏和最短 bug 路径，后者给出引理图、证明树、未证明缺口、失败步骤与公理审计。",
+    "overview": [
+      "`/statechart` 把形式化产物翻译成负责行为或证明的人能直接看懂的图。它面向两类输入：TLA+ 模型经 TLC 检查后画出状态如何迁移；Lean 4 证明则画出引理依赖、证明树、未证明缺口与失败步骤。图上的状态和箭头用操作者的语言描述，而不是变量名或 TLA+ 动作名。",
+      "TLA+ 模式下，`--view` 模块驱动整张图：`state()` 决定平铺、分层还是并行区域，`step()` 决定箭头标签。状态按检查结果标为 `breaks` 或 `mayBreak`，报告列出被破坏的规则与最短 bug 路径；模型超过 500 个状态时只画 bug 路径，且 bug 路径要能回放到真实代码。",
+      "Lean 4 模式下，一次运行最多写四个文件：`lemmas.mmd` 是定理依赖图，`proof.mmd` 是有策略步骤的证明树，`report.md` 给审计结论、最短未证明路径与公理，`facts.json` 存提取事实。`--view` 可用自然语言改写标题、引理与分支，但不能隐藏目标定理、失败步骤或缺口引理。",
+      "它不替代证明或验证本身。Lean 退出码区分封闭证明、审计发现与参数或健全性错误，但原文明确说图表只解释证明，不能替代独立的构建或公理验证关卡。对 TLA+ 也一样：模型遗漏了什么、哪些步骤被视图隐藏、bug 能否在真实代码中复现，都要在交接里说清楚。"
+    ],
+    "when": [
+      "你有一个 TLA+ 规格与配置，想让负责行为或规则的人看懂状态怎样迁移、哪条规则会被破坏。",
+      "需要把 TLC 找到的 bug 以编号最短路径和 `breaks`/`mayBreak` 标记交接给团队。",
+      "你有钉在 Lean `v4.34.1` 或没有 `lean-toolchain` 的独立 `.lean` 文件，想用自然语言查看引理依赖、证明树、缺口与公理使用。",
+      "评审时想快速分辨证明里哪些分支已证明，哪些是 `sorry`、失败步骤、未关闭目标或依赖未证明缺口。",
+      "需要把形式化结果整理成 Mermaid 图、报告与可重复运行的命令来交付。"
+    ],
+    "how": [
+      {
+        "title": "选模式并备好输入",
+        "text": "第一个位置参数决定 TLA+ 或 Lean 4 模式。TLA+ 在仓库外的临时目录写规格与配置；Lean 4 用合法的 `.lean` 文件，并把 `THEOREM` 写成完整声明名或文件内唯一的点分后缀。"
+      },
+      {
+        "title": "把规则写进规格",
+        "text": "把操作者认可的规则写成 `INVARIANT`，不要为让它成立而削弱规则；`Next` 写成动作的析取，让图显示动作名。无出边的有效终态会破坏 `NoDeadlock`，要加无操作终态动作并在 `step()` 中标注。"
+      },
+      {
+        "title": "用视图定义图",
+        "text": "`--view` 的 `state(vars)` 返回字符串、数组或对象，画出平铺、分层或多区域并行图；`step(action, from, to)` 给箭头写操作者能看懂的标签，不用变量或动作名。箭头最多 20 条。"
+      },
+      {
+        "title": "运行并读报告",
+        "text": "TLA+ 用 statechart 脚本运行；首次会用 mise 安装 TLC 与 Java，需要联网。读报告的 `breaks`/`mayBreak`、bug 路径与被跳过规则；超 500 状态时只画 bug 路径。"
+      },
+      {
+        "title": "审阅 Lean 视图",
+        "text": "Lean 运行同一脚本并指定文件与定理名；`--view` 可把引理、分组与分支换成自然语言。视图不能隐藏目标定理、`sorry`、失败步骤、自定义公理或原生计算节点，也不得改变信任等级，否则退出码 2。"
+      },
+      {
+        "title": "交接图表与证据",
+        "text": "交回每张图、Mermaid 文本，以及重新生成到新 `--out` 目录的命令。模型在描述真实代码时，要逐动作把每条 bug 路径回放成测试或现场复现；如果 bug 没有发生，先认定模型是错的，直到证明不是。"
+      }
+    ],
+    "notes": [
+      "原文标记 `disable-model-invocation: true`，需要用户主动调用 `/statechart`；它用于审查 TLA+ 模型或 Lean 4 证明、交接图表与 bug 路径，不是通用状态机绘图工具。展示方式：TLA+ 展示 `chart.mmd`；Lean 4 先给 `lemmas.mmd`，可选 `proof.mmd` 作下钻，以 `mermaid` 代码块交付。操作者要图片或图太大难读时按 `references/render.md` 用 Pele 渲染，除非操作者要求否则不用别的渲染器。",
+      "运行方式：`scripts/statechart` 以 `scripts/statechart.ts` 运行于 Node 22.18–22.x、Node 23.6 或更高、Bun 1.1.5 或更高、Deno 2.0 或更高；原生 Windows 用 `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts`。TLA+：`<skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]`；Lean 4：`<skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]`。`--out DIR` 在两种模式下都必须不存在或为空；`--tactics` 只作用于 `.lean` 文件、`--config` 只作用于 `.tla` 规格，用错模式退出码 2；首次 TLA+ 运行会用 mise 安装 TLC 与 Java，需要联网。TLA+ 规格与配置建议写在仓库外的临时目录。",
+      "Lean 4 约束：只接受钉在 Lean `v4.34.1` 的文件，或没有 `lean-toolchain` 的独立 `.lean` 文件；`THEOREM` 接受完整声明名或 `FILE.lean` 内唯一的点分后缀，unsafe 声明与非定理定义退出 2。工具链依次查 `LEAN_SYSROOT`、从包根起 PATH 上的 `lean` 与 `lake`、mise 固定的 `http:lean` 安装，每个解析到的二进制都必须报告 `v4.34.1`，其他 pin 或版本退出 2。不带 `--out` 时输出到 `FILE.lean` 旁的 `<short-theorem>-proof` 目录；`--tactics` 在 `proof.mmd` 的框里显示原始 Lean tactic 行。对 Lake 包会原地执行 `lake setup-file`，写入被 gitignore 的 `.lake/` 并可能在原本没有时创建 `lake-manifest.json`，先把 Lake 包复制到临时目录可避免污染 checkout。一次运行只 elaborate `FILE.lean` 一次，最多写四个文件：`lemmas.mmd`（定理依赖图，上限 60 个节点；节点先写截断到词或从句边界的 docstring 摘要，再写短名；图例注明 Arrows mean uses；实线只穿过编译器辅助定义，点线 `via def` 穿过用户定义、opaque 或 inductive，粗边追踪最短未证明路径）、`proof.mmd`（有策略步骤时的证明树，上限 40 个块；框里省略类型与 binder 前言，并去掉 `mp.` 这类重复父前缀；标准 case tag `mp`、`mpr`、`inl`、`inr`、`zero`、`succ`、`nil`、`cons`、`true`、`false` 被译成自然英语；不带 `--tactics` 时省略原始策略脚本，只显示结论、新局部假设、调用的引理与结果：`Proven`、`Unproven gap (sorry)`、`Failing step`、`Open goal` 或 `Depends on unproven gap`）、`report.md`（审计判定、最短未证明路径、完整公理列表、未截断的假设、目标与每块策略脚本、引理陈述与目标定理范围内的 Lean 诊断）与 `facts.json`（`format: 1`，来自 `scripts/lean/Extract.lean`）。",
+      "退出码与信任边界：`0` 表示只用了 `propext`、`Classical.choice`、`Quot.sound` 的封闭证明；`1` 表示审计发现，如 `sorry`、目标定理中的失败步骤、未关闭目标、`native_decide` 或 `Lean.ofReduceBool` 等未检查原生代码、自定义公理；`2` 表示非法参数、错误的 `--view` 导出或健全性违规、不支持的 Lean 版本、带 `module` 头的文件、定理缺失或有歧义、`checkAxioms`/`checkTree` 不变量失败；`130`/`143` 表示被 `SIGINT`/`SIGTERM` 中断，杀掉了 worker 进程组且没有写文件。Lean 图表只解释证明，不替代独立的构建或公理验证关卡。视图健全性由编译器强制：查看器绝不能隐藏目标定理、含 `sorry` 或失败步骤的节点、任何自定义公理、任何原生计算节点，以及依赖未证明缺口或公理的引理；尝试隐藏会退出 2。视图也不能改变信任类别或把未证明分支变绿，状态类别、红/琥珀色形状、粗边与信任徽章始终来自 Lean 事实。隐藏干净的支持引理时，编译器会跨过它桥接传递依赖边，保留全部公理使 `checkAxioms` 仍与 `Lean.collectAxioms` 一致，并在图例与 `report.md` 记录隐藏数量。",
+      "TLA+ 视图与 TLC 边界：`--view` 可导出 `state(vars)`（返回字符串画平铺图、数组画父状态、对象按每个键画一个并行区域；在 `vars` 里 TLA+ 序列是从 1 起键的对象，如 `pc[1]` 是 `v.pc[1]`，集合是数组）、`step(action, from, to)`（从 TLC 动作名与前后 `vars` 给箭头写标签；把产生同一图转移的两个动作标成同一标签可共用一条箭头；条件用操作者语言的方括号追加，如 `you press play [while the file loads]`，并行图里会为其他区域自动补上条件、自定义方括号会覆盖它；当无标签的值决定目标状态时在标签里点名结果）、可选的 `group(vars)`（返回阶段名；一个图状态背后的模型态分属不同组时该状态不着色）、`colors`（把组名映射到 `blue`、`orange`、`purple`、`yellow`、`teal`、`tan`、`pink`）与 `title`；`state()`、`group()`、`step()` 要只依赖参数，每条模型态和每个步骤至多调用一次，图表与 `report.md` 复用这些答案。图会省略停留在一个状态标签内部的步骤，需要让操作者看见就拆分标签。箭头目标是 20 条或更少：先粗化 `state()` 标签、合并行为相似的值、丢掉操作者不需要的细节，但保留每个 bug 路径状态与每个标记，不把 `breaks` 状态改成 `mayBreak`，不合并破坏不同规则的状态；仍太忙时让 `step()` 返回 `null` 隐藏无关步骤（如通用重置或重复箭头），并遵守四条规则：每个图状态都能从起始状态经箭头到达、模型中可步进的状态至少保留一条出边、同一箭头背后的步骤要么全隐要么全显、在交接中列出被隐藏的步骤。报告语义：一个状态背后的所有模型态都破坏规则时标 `breaks`，只有一部分时标 `mayBreak`；Legend 把多条规则合并到一个标记，交接时要写清哪个状态破坏哪条规则；并行区域图中，一个状态在包含它的每个区域状态组合都能破坏规则时得标记，若某组合能破坏规则且其中没有状态有标记，则该组合里的每个状态都得标记。TLC 边界：以单 worker 按配置原样运行；发现规则被破坏后丢弃该规则并重跑，直到没有规则破坏，首次破坏后的重跑上限为 100,000 个不同状态，触顶或出错时被跳过的规则列在 `report.md` 的 “Rules not checked” 下，图上不标记，它们可能成立也可能不成立，需从配置移除破坏的规则或缩小模型再检查。TLC 会越过被破坏状态继续探索，图里会有 bug 之后的状态，无界模型可能一直跑，保持常量小或加 `CONSTRAINT`；`VIEW`/`SYMMETRY` 下等价状态被折叠成代表，箭头可能指向代表而非该步到达的状态，`report.md` 会注明；`CONSTRAINT`/`ACTION_CONSTRAINT` 之外的规则检查、死锁检查与绘图有特例，以 `report.md` 为准。交接（TLA+）：每个 bug 一行，写明被破坏的规则、操作者为该规则写的那句话、`report.md` 里的编号路径，并说明模型遗漏了什么与 `--view` 隐藏了哪些步骤；交接（Lean 4）：以 `lemmas.mmd` 为主图、`proof.mmd` 作可选下钻，列出每条未证明路径与 `report.md` 的退出判定，并注明 `--view` 隐藏了哪些支持引理。视图模块可用的导出：`title`（字符串或 `{ lemmas?, proof? }`）、`lemma(info)`（返回自然语言字符串、`{ label, group?, hide? }`、`null` 或 `undefined`，`null` 用于隐藏干净的支持引理）、`group(info)`（返回替换原始模块名的自然语言子图标题、`null` 或 `undefined`）、`branch(info)`（返回证明树节点的自然语言字符串或 `{ label, detail? }`；`info` 携带 `id`（如 `root`、`root.0`）、`goal`、`newHyps`、`tactics`、`lemmas`、`status`、`caseTag`、`rawCaseTag`、`depth`、`isRoot`、`isLeaf`、`times`，当 `times > 1` 折叠了目标不同的分支时 `info.goal` 为空字符串且 `info.newHyps` 为空）与 `caseLabel(tag, info)`（返回拆分分支的边标签或 `undefined`）。"
+    ]
+  },
+  "en": {
+    "label": "Model and proof charts",
+    "tagline": "Draw TLA+ state transitions and Lean 4 proofs as readable Mermaid charts.",
+    "summary": "Checks a TLA+ model with TLC or a Lean 4 proof, then draws it as Mermaid: shortest bug paths and rule breaks for TLA+, plain-English lemma graphs, proof trees, gaps, and axiom audits for Lean."
+  },
+  "keywords": ["statechart", "TLA+", "Lean 4", "状态图", "证明图", "模型检查", "Mermaid", "未证明缺口"]
+}

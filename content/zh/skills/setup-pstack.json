@@ -1,0 +1,68 @@
+{
+  "slug": "setup-pstack",
+  "categories": ["meta"],
+  "core": false,
+  "zh": {
+    "label": "配置各角色模型",
+    "tagline": "按角色挑选模型与推理预算，写成一条总是生效的规则覆盖默认值。",
+    "summary": "检测当前会话可用模型，按 large、medium、small 三档推理预算把各角色映射到模型，确认后写入总是生效的 `pstack-models` 规则覆盖默认值；重跑会识别旧默认并保留自定义。",
+    "overview": [
+      "这个 skill 用来配置 pstack 在不同角色上使用哪个模型、给多少推理预算。它会先检测当前可用的模型，再读取已有的 `~/.cursor/rules/pstack-models.mdc`（如果存在）作为当前选择，结合你挑选的预算档位，为代码委派、判断与文案、评审 panel 等角色各选一个模型，确认后整份覆写这条总是应用的规则，覆盖技能默认值。",
+      "写入的规则用与 poteto-mode 相同的角色标签逐行列出模型，并带上 `# defaults: 3` 和 `# budget` 行。重新运行是幂等的：它会保留你按 family、列表或别名（`inherit-parent`、`auto`）做过的自定义，也能识别旧版本留下的过期默认值，如退役角色、旧的 Gemini 4 Neon 面板席位、`budget: unlimited`、旧 grok slug，并替换成当前默认，然后告诉你改了哪些。",
+      "模型选择有一条硬约束：所有写下的真实 slug 必须已检测为可用，且推理档位不高于 `xhigh`；`inherit-parent` 和 `auto` 始终有效，代表该角色使用父对话模型。预算只下调相对默认的推理档位：large 不变、medium 降一档、small 降两档，沿 `xhigh` > `high` > `medium` > `low` 的阶梯移动。在 Claude Code 中，命令写作 `/pstack:setup-pstack`，配置写到 `~/.claude/rules/pstack-models.md`。"
+    ],
+    "when": [
+      "想为 pstack 的各个角色挑选模型，或调整推理预算",
+      "刚安装 pstack，想生成一份初始的模型配置规则",
+      "想改用新检测到的模型，或替换旧版本留下的默认模型",
+      "输入 `/setup-pstack`、`configure pstack models`、`pstack budget`，或直接说想改 pstack 的模型选择"
+    ],
+    "how": [
+      {
+        "title": "检测可用模型",
+        "text": "枚举当前会话里能传给 `Task` subagent 的模型 slug，这是最可靠的来源；如果 Cursor 还提供列出用户已授权模型的 API 或 CLI，优先使用以获得完整列表。检测不到就请用户粘贴可用的 slug；绝不写入未确认可用的真实 slug。`inherit-parent` 和 `auto` 虽不是检测到的 slug，但始终有效。"
+      },
+      {
+        "title": "读取现状清旧值",
+        "text": "已有规则时，把它的 `# budget` 行和各角色值当作当前选择；没有就从技能默认值开始。丢弃已退役角色的行；把 panel 角色中旧的 Gemini 4 默认条目替换为 `gemini-4-neon-xhigh`。缺少 `# defaults: 3` 的旧规则还要按规则转换 `budget: unlimited`、旧 grok slug 等旧默认，并告诉你替换了哪些值，其余你选的值保留。"
+      },
+      {
+        "title": "选预算并映射",
+        "text": "用结构化提问让你在 `large — xhigh reasoning`、`medium — high reasoning`、`small — medium reasoning` 中选预算，并标出当前预算（没有规则时说明 `large` 与默认一致）。从技能默认表出发，把每个角色默认的推理档位按预算移动，再改写各真实 slug 的推理 token；若结果不在检测集里，取同 family 中不超过目标档位的最高档，否则标记该角色需要选择。`inherit-parent` 和 `auto` 不变。"
+      },
+      {
+        "title": "展示并确认",
+        "text": "列出每个角色与模型，标出不在检测集、需选择的真实 slug，并列出清理掉的旧行。问接受现状还是改指定角色，选项是检测到且不高于 `xhigh` 的模型，加上 `inherit-parent` 和 `auto`。panel 角色（`arena runners`、`interrogate reviewers`）列表一项对应一个子代理，长度决定扇出数；`arena cross-judge pool` 只跑一个裁判，按列表顺序尝试非父模型厂商的值；`swarm workers` 是默认工作者模型。"
+      },
+      {
+        "title": "校验并写入",
+        "text": "写入前校验：每个真实 slug 都在检测集里且不高于 `xhigh`，不可用就停下重新询问。通过后整份覆写 `~/.cursor/rules/pstack-models.mdc`，带上 `alwaysApply: true`、`# defaults: 3`、所选 `# budget` 行和逐角色模型行，使重跑保持幂等。然后告诉用户规则已写入、对新会话生效。"
+      },
+      {
+        "title": "按需提议验证技能",
+        "text": "检查项目是否已有能驱动真实应用取证的方式（如 `verify-*` 技能或现成 harness），没有就只提议一次，同意后调用 `/create-verification-skill`。再检查是否已有对代码运行模型检查器、证明或其他验证器的形式化技能，没有就只提议一次，同意后调用 `/create-formal-verification-skill`。拒绝就继续，不反复推销。"
+      }
+    ],
+    "notes": [
+      "原文正文只写了 Cursor 环境；README 补充：Claude Code 中命令带 `pstack:` 前缀，`/pstack:setup-pstack` 把模型选择写到 `~/.claude/rules/pstack-models.md`，需要 Cursor 专属功能的步骤会以一行说明跳过。原文未再给出 Claude Code 下的其他差异。",
+      "与多数 pstack 技能不同，原文没有 `disable-model-invocation: true`：可用 `/setup-pstack`，也可由「configure pstack models」「pstack budget」等自然表达触发。",
+      "绝不写入未确认可用的真实 slug；`inherit-parent` 与 `auto` 例外，始终有效，表示该角色使用父对话模型。所有真实 slug 的推理档位不得高于 `xhigh`。",
+      "重跑会整份覆写规则：保留你改过的 family、列表或别名选择，替换它认识的旧默认值并告诉你替换了哪些；不认识的旧 pin 需先删掉该角色行或文件。`arena cross-judge pool` 中 `inherit-parent` 和 `auto` 永远不当裁判。",
+      "预算标签与档位对应为 large → xhigh、medium → high、small → medium，large 与技能默认一致；规则对新会话生效，再次运行可更新。"
+    ]
+  },
+  "en": {
+    "label": "Configure pstack models",
+    "tagline": "Pick a model and reasoning budget for every pstack role.",
+    "summary": "Detects available models, maps each pstack role to a model under a chosen reasoning budget, then writes an always-applied rule that overrides skill defaults."
+  },
+  "keywords": [
+    "setup-pstack",
+    "模型配置",
+    "推理预算",
+    "角色模型",
+    "pstack-models",
+    "Claude Code",
+    "配置 pstack"
+  ]
+}

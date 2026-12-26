@@ -1,0 +1,49 @@
+{
+  "slug": "runtime-forensics",
+  "scenario": "debug",
+  "zh": {
+    "label": "运行时取证",
+    "tagline": "给活进程采真实信号来诊断，而不是读源码猜测。",
+    "summary": "面向运行中的进程：针对泄漏、空转占 CPU、视觉故障等症状，采集 CPU profile、heap snapshot 或 CDP trace 等真实产物，缩减到确凿证据并回映源码，交付有引用依据的诊断。",
+    "overview": [
+      "Runtime forensics 负责诊断运行中的进程里出现的症状，比如内存泄漏、空闲时 CPU 空转或界面故障。它的交付物是一份有引用依据的诊断，而不是修复；你拥有的就是这份诊断。",
+      "核心原则是「Instrument the live process, don't theorize from source.」：别靠源码推测，要在匹配的表面上采集真实产物——空转进程抓 CPU profile，泄漏抓 heap snapshot，视觉故障抓 CDP trace。从产物缩减出确凿证据，并在相信前证明机制。"
+    ],
+    "when": [
+      "运行中的进程疑似内存泄漏，需要找出持有链。",
+      "进程空闲时 CPU 仍在空转，需要定位一直在跑的循环或函数。",
+      "界面出现视觉故障，需要抓 CDP trace 等现场证据。",
+      "症状只出现在真实运行中，仅读源码无法确定原因。"
+    ],
+    "how": [
+      {
+        "title": "采集现场信号",
+        "text": "在匹配的表面上通过 control 技能抓取真实产物：空转的进程抓 CPU profile，泄漏抓 heap snapshot，视觉故障抓 CDP trace。要的是实际采集到的 artifact，不是猜测。"
+      },
+      {
+        "title": "缩减到确凿证据",
+        "text": "把产物缩减到确凿证据：热路径上的函数、从泄漏对象到 GC root 的持有链，或没有输入却在触发的循环。大产物交给 subagent 解析，主线程只保留缩减后的发现，并按任务选推理档位。"
+      },
+      {
+        "title": "先证明机制",
+        "text": "相信假设之前先证明它：在运行中的进程上通过 CDP eval 注入埋点，或者不重载直接热修活代码，用低成本方式确认机制是否成立。"
+      },
+      {
+        "title": "回映到源码",
+        "text": "把发现映射回源码：哪个文件、哪个符号、哪一行在分配或调度。交付这个位置、采集到的信号、证明机制的方式和产物路径；除非用户要求，不要顺手改代码。"
+      }
+    ],
+    "notes": [
+      "交付物是有引用依据的诊断，不是修复；只有用户明确要求时才动手改。",
+      "原因查清后交回 Bug fix 或 Perf，由它们接手修复。",
+      "大体积产物放到 subagent 里解析（guard-the-context-window 原则），主线程只保留缩减后的结论。",
+      "它给活进程加埋点取证；Trace forensics 则只读已经存在的产物，两者不要混用。",
+      "throughput checkpoint 保持一行：`throughput checkpoint: n/a, read-only forensics`。"
+    ]
+  },
+  "en": {
+    "label": "Runtime forensics",
+    "tagline": "Instrument the live process and diagnose from real signals.",
+    "summary": "Diagnose live symptoms such as leaks, idle CPU spins, and glitches by capturing a CPU profile, heap snapshot, or CDP trace, reducing it to the smoking gun, proving the mechanism, and mapping it to source."
+  }
+}

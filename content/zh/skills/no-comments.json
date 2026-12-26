@@ -1,0 +1,44 @@
+{
+  "slug": "no-comments",
+  "categories": ["review"],
+  "core": false,
+  "zh": {
+    "label": "注释清理与约束编码",
+    "tagline": "先清掉误导人的注释，再把真正的约束写进类型、测试或 CI。",
+    "summary": "针对调用方文件或 diff 的注释清理流程：先让只读的 Comment Sicko 审出该删的注释与约束标记，校验报告后删除问题注释、按最小根因修复代码；对声称“不能改”的约束，则提议用类型、运行时检查、测试或 CI lint 编码，经你批准后先编码再删注释。",
+    "overview": [
+      "no-comments 处理代码里的注释债：按调用方给定的文件或 diff，先请只读的 Comment Sicko 审查，再对接受的问题动手修复。它不会盲从报告——协调者要核对报告与 diff，拒绝越界和站不住脚的意见，删除有问题的注释、按最小根因修改代码，并把真正需要保留的约束换成可执行的检查。",
+      "审阅阶段的关键是校验 Comment Sicko 的报告：应用代码改动、范围越界、受 exception 保护的删除、理由不实的 `MUST KILL`，以及把有意保留的代码当作有罪的 flag 都要拒绝；范围内遗漏的 lint 和 TypeScript suppression 也要补查。只有能证明针对“我们无法改变的东西”的保留项才成立。对薄弱的 `IMPORTANT` 或 `do not remove` 判断要追踪符号或跑 `/why`；证据含糊的删除不恢复，被反驳或仍含糊的保留项则删除。",
+      "修复遵循最小根因：简单的直接删死路径、去掉多余参数或改用真实 API；如果某个修复需要先确定形状，就对接受的集合和周边代码跑一次 `/architect`，停在草图，由下一步实现。根因在范围外时，只落最小的范围内修复并把其余报告为未决；不能借原则之名扩大范围，也不能加症状守卫。",
+      "对于写着 `do not remove`、`do not change wording`、`talk to X before changing` 的约束注释，skill 会提议用最便宜、范围内的类型、运行时、测试或 CI lint 来编码，并等待交互批准（无人值守或 eval 需调用方预先批准）：批准则先编码再删注释；否则删注释、把约束报告为未决，并草拟范围外的工作。最终汇报删除数量、恢复的注释、重跑、architect 草图、修复、编码提议与落实结果、未落实的约束及其他遗留工作。"
+    ],
+    "when": [
+      "你接手一个注释很多、或注释与代码明显不符的文件或 diff，想先清理再 review。",
+      "你在 review 前想剔除会误导后续读者的注释，让代码本身成为可信的依据。",
+      "代码里出现 `do not remove`、`do not change wording`、`talk to X before changing` 这类约束注释，你想把它们变成可执行的检查。",
+      "你怀疑之前的注释清理删掉或留下了有正当理由的注释，希望由独立的只读审阅者复核。",
+      "你愿意让 agent 在范围内直接改代码（删注释、修根因），而不只是给建议。"
+    ],
+    "how": [
+      { "title": "确定清理范围", "text": "默认是相对 base 分支（默认 `main`，含 working tree）的当前 diff；调用方也可以直接指定文件或 diff。范围就是这次清理和修复的边界。" },
+      { "title": "请 Comment Sicko 审阅", "text": "用 `Task` 起 `subagent_type: \"comment-sicko\"` 的只读子代理并传入本次范围；reasoning 级别按 **poteto-mode** 的 Subagents 小节选择，不重复它的规则。" },
+      { "title": "校验报告与 diff", "text": "拒绝应用代码改动、范围越界、受 exception 保护的删除、理由不实的 `MUST KILL`，以及把有意保留的代码当作有罪的 flag；补查遗漏的范围内 lint 和 TypeScript suppression。对薄弱判断追踪符号或跑 `/why`；含糊的 kill 不恢复，被反驳或仍含糊的 keep 删除。报告被拒就回滚并带失败点重跑一次，再拒则报告它仍未解决并使 `/no-comments` 失败。" },
+      { "title": "按最小根因修复", "text": "简单的直接删死路径、去掉多余参数或改用真实 API；修复需要形状时，先为接受集合和周边代码跑一次 `/architect` 并停在草图，再实现。根因在范围外只落最小范围内修复；不扩大范围，不加症状守卫。" },
+      { "title": "编码或放下约束", "text": "对约束注释提议最便宜、范围内的类型、运行时、测试或 CI lint 编码，等待交互批准（无人值守和 eval 需调用方预先批准）。获批就先编码再删注释；否则删注释、把约束报告为未决，并草拟范围外的工作。" },
+      { "title": "汇报完整账目", "text": "报告删除数量、恢复的注释、重跑、architect 草图、修复内容、编码提议与落实结果、未落实的约束及其它遗留工作。" }
+    ],
+    "notes": [
+      "需要用户主动输入 `/no-comments` 触发；原文设置了 `disable-model-invocation: true`，模型不会自行发起。",
+      "它不是纯只读评审：会删注释并按接受的问题直接改代码；但只在给定范围内修根因，不能顺手重构无关部分。",
+      "依赖 pstack 自带的只读 `comment-sicko` 子代理与 `Task` 工具；`/architect`、`/why` 与 **poteto-mode** 也作为引用出现。",
+      "保留注释的门槛很高：只有证明它针对“我们无法改变的东西”才保留；含糊的 kill 不恢复，被反驳或仍含糊的 keep 删除。",
+      "约束注释默认要删；只有编码方案获批才先编码再删，否则删注释并把约束留作未决项。同一份报告被拒两次，流程以失败收场。"
+    ]
+  },
+  "en": {
+    "label": "Comment cleanup and constraints",
+    "tagline": "Strip misleading comments, fix what they hid, encode real constraints.",
+    "summary": "Reviews a file or diff with the read-only Comment Sicko subagent, removes comments that mislead, fixes accepted issues at the root, and offers type, runtime, test, or CI encodings for real constraints."
+  },
+  "keywords": ["no-comments", "清理注释", "注释审查", "Comment Sicko", "约束编码", "代码审查", "注释债"]
+}

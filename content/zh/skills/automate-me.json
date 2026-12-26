@@ -1,0 +1,64 @@
+{
+  "slug": "automate-me",
+  "categories": ["meta"],
+  "core": false,
+  "zh": {
+    "label": "定制个人模式技能",
+    "tagline": "从协作历史中提炼工作习惯，生成专属 `-mode` 技能。",
+    "summary": "把协作惯例整理成以你命名的 `-mode` 技能，让后续 agent 按你的方式工作；编排历史挖掘、`create-skill` 撰写与 unslop 打磨，支持新建或增量更新。",
+    "overview": [
+      "这是一个引导式流程：把用户的工作惯例变成 agent 会遵循的技能，产物只有一个量身定制的 `-mode` skill，例如 `jay-mode`、`priya-mode`。它不替代其他技能，而是串联三件事：内联的历史挖掘、Cursor 内置的 `create-skill` 负责撰写、unslop 负责文字纪律，并规定它们的先后顺序。",
+      "流程从检查是否已有对应的 mode skill 开始。若已有，默认进入更新模式：只挖掘技能上次修改之后的历史，询问有什么变化或缺失，并在原文件上编辑，保留未被否定的章节，只为真正新的规则增加章节。若没有，则从当前 workspace 的 `agent-transcripts/` 挖掘近期对话，按多个切片并行分析，再用结构化提问补齐挖掘遗漏的意图，最后把信号聚类成你的规则。",
+      "起草由 `create-skill` 负责写法，`unslop` 负责删繁就简；草稿会反复给你看并收反馈，因为 mode skill 不是手册。约束很明确：单次对话里的偏好不算数，需要多次出现；只写你特有、非默认的规则；其他技能用路径引用而不是内联；最后在 worktree 中提交并开 PR，不直接推 main。"
+    ],
+    "when": [
+      "想把「我平时怎么和 agent 协作」沉淀成一个专属 `-mode` 技能",
+      "已经有一个 `-mode` 技能，想根据近期的纠正和新偏好更新它",
+      "发现自己在反复要求同样的回复风格、验证标准或流程约定",
+      "输入 `/automate-me`，或说出「automate me」「refresh my -mode skill」"
+    ],
+    "how": [
+      {
+        "title": "先找已有技能",
+        "text": "递归检查 `.cursor/skills/**/*-mode/SKILL.md` 和 `~/.cursor/skills/*-mode/SKILL.md` 中与你的 handle 匹配的技能，个人类别目录 `.cursor/skills/<handle>/` 也算。若已存在，除非你已明确说要更新，否则先确认是更新还是推倒重来；选重来很少见，要先问清原因。"
+      },
+      {
+        "title": "挖掘历史记录",
+        "text": "只从系统提示给出的当前 workspace 的 `agent-transcripts/` 读取对话，不跨 `~/.cursor/projects/*/` 扫描其他项目。把近期历史切成多个切片并行分析，寻找回复偏好、委派习惯、验证标准、代码与文字纪律、流程约定和元偏好；至少出现在两个切片里的信号才算高置信，孤例通常丢弃。"
+      },
+      {
+        "title": "直接提问补全",
+        "text": "挖掘会漏掉尚未发生的意图，所以再用 `AskQuestion` 的多选提问补全：一两道题、每题 4–6 个选项，类别题允许多选，先问哪些方面最重要，再就所选方面追问，最后一题自由文本兜底。不要一口气抛二十个问题。"
+      },
+      {
+        "title": "聚类并起草",
+        "text": "把历史信号和你的回答按主题合并，常见的分组有 Response style、Autonomy、Understand first、Subagents、Prose / code discipline、Review and verify、Process、Skills，只保留适用的。再用 Cursor 内置 `create-skill` 起草，放到项目或用户级 `.cursor/skills/` 下，handle 用你的名字或自选标识。"
+      },
+      {
+        "title": "打磨并交付",
+        "text": "`description` 只围绕你的名字、`/<handle>-mode` 和「按我的风格工作」来触发，不挂通用关键词。按 unslop 和 `create-skill` 的准则逐行收紧，草稿给你看并接受多轮反馈。`disable-model-invocation: true` 是默认值，只有你明确想让它每轮生效才取消。最后在基于 main 的 worktree 里提交并开 PR，不直接推 main。"
+      }
+    ],
+    "notes": [
+      "必须由用户显式输入 `/automate-me` 触发（`disable-model-invocation: true`）；它生成的是个人工作风格技能，不是可以独立运行的产品。",
+      "只读取当前 workspace 的 `agent-transcripts/`，不跨项目扫描；更新已有技能时只挖掘它上次修改（`git log -1 --format=%cI <path>`）之后的历史，并原地编辑。",
+      "新技能的位置：已有技能保留原类别；若仓库已为该 handle 建立个人类别目录，则用 `.cursor/skills/<handle>/<handle>-mode/SKILL.md`，否则默认用项目内 `.cursor/skills/<handle>-mode/SKILL.md`，或按用户偏好放到 `~/.cursor/skills/<handle>-mode/`。",
+      "不把一次性的说法写进规则：偏好至少出现两次才固化；保持克制，引用其他技能而不是内联，不强行凑章节，规则里的称呼用「the user」而非作者名字。",
+      "评估方式是和你本人 vibe-check，看它是否像你、是否漏事；只有实际触发准确率成为问题时才做 description 优化循环。它不适用于任务专用技能或单一狭窄流程：前者直接用 `create-skill`，后者应写成普通技能。"
+    ]
+  },
+  "en": {
+    "label": "Personal mode skill",
+    "tagline": "Turn how you actually work into your own mode skill.",
+    "summary": "Guides the creation or update of a personal -mode skill from workspace transcripts and structured questions, combining create-skill authoring with unslop prose discipline."
+  },
+  "keywords": [
+    "automate-me",
+    "个人模式",
+    "-mode 技能",
+    "工作习惯",
+    "create-skill",
+    "unslop",
+    "工作风格"
+  ]
+}

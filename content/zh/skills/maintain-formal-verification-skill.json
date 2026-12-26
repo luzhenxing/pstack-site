@@ -1,0 +1,68 @@
+{
+  "slug": "maintain-formal-verification-skill",
+  "categories": ["review"],
+  "core": false,
+  "zh": {
+    "label": "维护形式化验证",
+    "tagline": "代码改了，过期的形式化检查仍可能通过；它看起来像证明。",
+    "summary": "当合并、重构或绕过验证技能的改动触及被验证代码后，找出受影响的检查，先原样运行、逐提交比对，再从代码更新模型、harness 或性质并重跑，最后判定每个结果是漂移、代码 bug 还是 blocked。",
+    "overview": [
+      "形式化检查证明的是它所描述的东西。代码改了而验证没改，检查可能继续通过，描述的却是已经不存在的代码；这种通过最危险，因为它看起来像证明。这个 skill 是 verify skill 的维护循环，对象包括 `/create-formal-verification-skill` 生成的技能，也包括任何针对具名代码运行模型检查器、证明器或代码级验证器的项目内技能。",
+      "项目内的 verify skill 负责 agent 在使用它时顺手做的改动；维护 skill 负责跳过了验证的改动，比如合并、没有在技能指导下完成的编辑，以及许多次提交累积起来的漂移。它不重做初始建模：先原样运行旧检查并记录结果，再逐个阅读从同步 commit 到当前的覆盖代码变更，包括被重命名、拆分、搬走的函数，以及读写同一状态的新代码。",
+      "每个检查最终归入四类之一：in sync 表示同步点之后没有影响描述的改动且检查通过；updated 表示验证已描述新代码且通过；bug 表示验证如实描述当前代码而代码违反性质；blocked 表示无法恢复一致或无法运行，须说明原因。同一检查可以同时是 updated 和 bug。全程只改验证侧的模型、harness、性质文件与 verify skill，不改产品代码，也不为让检查通过而削弱性质或模型。"
+    ],
+    "when": [
+      "收到 `/maintain-formal-verification-skill`，或想确认「模型是否仍然忠实于代码」",
+      "合并、重构或绕过验证技能的编辑之后，被验证的代码变了而检查没有重跑",
+      "怀疑现有的通过结果建立在过期的描述上，需要重新判定",
+      "需要把维护结果逐项按 in sync、updated、bug 或 blocked 报告给用户"
+    ],
+    "how": [
+      {
+        "title": "找到并读懂检查",
+        "text": "按行为而非固定名称寻找 verify skill：针对具名代码运行模型检查器、证明器或其他验证器的项目技能。对每个检查收集它验证的性质、覆盖代码、边界与假设、运行命令和上次确认同步的 commit；若技能没记录同步 commit，就用最后一次修改验证文件的提交并告诉用户。找不到时停下并指向 `/create-formal-verification-skill`。"
+      },
+      {
+        "title": "原样运行一次",
+        "text": "在改动任何东西之前，先把每个检查原样运行一次并记录结果。通过不代表代码正确，只说明旧描述仍然成立；失败可能是漂移，也可能是真实 bug，不要在这一步定性。"
+      },
+      {
+        "title": "逐个读改动",
+        "text": "从同步 commit 起 diff 覆盖文件并读提交信息：搬走的代码（重命名、拆分）也算；触碰被守护状态的新代码也要看。逐项归类：无影响；验证不再描述代码（一步变两步、分支增删、新路径到达守护状态、取值改变）；承诺被有意改变，须引用注释、测试、changelog 或提交信息；承诺可能被破坏时，失败是 bug 候选。"
+      },
+      {
+        "title": "从代码更新",
+        "text": "按代码改模型或 harness，让每个变化点重新对得上可打开的代码，并保持代码里不可分割的一步在验证中仍是一步。更新要在重跑前写完，不按结果塑形；只有承诺被有意改变时才改性质，并记下旧表述、新表述和依据；边界除非因此变错否则保留，必须缩小时在报告中说明。"
+      },
+      {
+        "title": "重跑并判定",
+        "text": "通过时，按性质守护的方式破坏新代码，确认更新后的检查仍能失败。失败时，逐步复演反例：若有一步在代码中不可能发生，是验证有错，修验证并说明；若每步都能发生，就是 bug，指出引入它的 commit，用代码语言给出反例步骤和危害。廉价复现可作为报告证据，不提交产品代码。"
+      },
+      {
+        "title": "更新技能并复走",
+        "text": "更新每个检查覆盖的代码、命令、边界、假设与同步 commit，把同步 commit 设为实际检查的提交；blocked 的检查不要前移同步 commit，并在报告中说明。最后像下一个 agent 那样按 verify skill 走一遍，确认步骤仍能运行。验证更新单独作为一次变更，与任何产品修复分开。"
+      }
+    ],
+    "notes": [
+      "必须由用户显式输入 `/maintain-formal-verification-skill` 触发（`disable-model-invocation: true`）；它面向任何运行具名代码验证的项目内 verify skill，不限于某个固定名字。",
+      "只改验证侧：模型、harness、性质文件和 verify skill 本身；除用户要求外不改产品代码，也不为通过而放宽性质或模型。",
+      "报告逐项写明结论与读过的提交、验证改动及原因、重跑结果和用来证明更新后仍能失败的破坏、每个 bug 的反例步骤与危害及引入提交，以及仍未覆盖的内容（包括该覆盖而未覆盖的新代码）。",
+      "明确指出哪些失败是验证漂移、哪些是代码 bug；曾在更新前通过而更新后失败的检查，要说明旧的通过建立在过期描述上。",
+      "没有可维护的 verify skill 时，应停下并指向 `/create-formal-verification-skill`；若技能未记录同步 commit，应说明改用了最后一次修改验证文件的提交。"
+    ]
+  },
+  "en": {
+    "label": "Maintain formal verification",
+    "tagline": "When code changes, a stale formal check can still pass.",
+    "summary": "Brings formal verification back in line after merges or skipped checks: reruns, reads every covered change, updates models or properties from the code, and separates drift from bugs."
+  },
+  "keywords": [
+    "maintain-formal-verification-skill",
+    "形式化验证维护",
+    "验证漂移",
+    "模型同步",
+    "sync commit",
+    "verify skill",
+    "形式化验证"
+  ]
+}

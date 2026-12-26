@@ -1,0 +1,146 @@
+[
+  {
+    "slug": "attack-the-premise",
+    "title": "Test the Premise First",
+    "summary": "When fixes based on the same premise fail at the same gate twice in a row, the problem often lies not in the fix itself but in an unstated assumption.",
+    "practice": "Write down the implicit premise, test it directly with an experiment, and only then decide how to proceed with the fix."
+  },
+  {
+    "slug": "boundary-discipline",
+    "title": "Put Guards at the Boundary",
+    "summary": "Validation, error handling, and framework adaptation are concentrated at the system's edges, keeping internal business logic clean and easy to reason about.",
+    "practice": "Parse data at CLI, configuration, network, and external API boundaries; internal code trusts types and writes business logic as pure functions."
+  },
+  {
+    "slug": "build-the-lever",
+    "title": "Build a Tool Instead of Repeating Work by Hand",
+    "summary": "Nontrivial work—editing, migrating, analyzing, checking—is worth building the tool that can do it or prove it first.",
+    "practice": "Write codemods, scripts, generators, or a skill for a subagent to follow; make your outputs rerunnable by reviewers."
+  },
+  {
+    "slug": "encode-lessons-in-structure",
+    "title": "Encode Lessons in Structure",
+    "summary": "If the same correction has to be said a second time, it should not live in words alone.",
+    "practice": "Turn rules into lints, metadata tags, runtime checks, or scripts so they take effect automatically on every run."
+  },
+  {
+    "slug": "exhaust-the-design-space",
+    "title": "Explore the Design Space First",
+    "summary": "For UI interactions or architecture decisions with no precedent in the codebase, the first idea is usually not the best one.",
+    "practice": "Build 2–3 competing prototypes side by side, compare them, and then decide."
+  },
+  {
+    "slug": "experience-first",
+    "title": "Experience First",
+    "summary": "When trade-offs in product, interaction, or scope arise, user delight matters more than ease of implementation.",
+    "practice": "Better to ship fewer thoroughly polished features than a pile of rough ones."
+  },
+  {
+    "slug": "explain-the-number",
+    "title": "Explain Every Number",
+    "summary": "Before measuring—and before trusting any speedup, regression, throughput, latency, or benchmark result—first understand what limits it.",
+    "practice": "Rule out measuring the wrong thing, and confirm that what you measured is really the work you intended to measure."
+  },
+  {
+    "slug": "fix-root-causes",
+    "title": "Fix the First Fault",
+    "summary": "Every symptom is worth tracing back to the point where the system first went wrong, and fixing it there.",
+    "practice": "Adding a guard counts as a fix only when the state being handled is itself valid."
+  },
+  {
+    "slug": "foundational-thinking",
+    "title": "Think Through the Foundations First",
+    "summary": "Before writing logic, settle the core types, data structures, the sequencing of scaffolding and features, and what concurrent participants share.",
+    "practice": "Choose the right data structures, and the downstream code will fall into place."
+  },
+  {
+    "slug": "guard-the-context-window",
+    "title": "Guard the Context Window",
+    "summary": "Large outputs, long files, repeated reads, and fan-out planning are the quickest ways to fill up the main thread's context.",
+    "practice": "Delegate bulk work to subagents and keep only summaries in the main thread, not raw payloads."
+  },
+  {
+    "slug": "laziness-protocol",
+    "title": "The Laziness Protocol",
+    "summary": "When refactoring or assessing the size of a diff, it is tempting to add another layer of abstraction or another layer of signal passing.",
+    "practice": "Favor deletion and choose the smallest change that solves the problem; the best code is code you do not have to write."
+  },
+  {
+    "slug": "make-operations-idempotent",
+    "title": "Make Operations Idempotent",
+    "summary": "Commands, lifecycle steps, and processing loops will always encounter crashes, restarts, and retries.",
+    "practice": "Design them so that no matter where the last run stopped, rerunning converges to the same final state."
+  },
+  {
+    "slug": "migrate-callers-then-delete-legacy-apis",
+    "title": "Migrate Callers, Then Delete Legacy APIs",
+    "summary": "Introducing a new internal API while keeping a compatibility layer only lets both interfaces coexist for a long time.",
+    "practice": "Migrate all callers and delete the old API in the same wave of changes; do not maintain a compatibility layer."
+  },
+  {
+    "slug": "minimize-reader-load",
+    "title": "Reduce the Reader's Cognitive Load",
+    "summary": "Code is hard to follow often because there are too many layers, or because state has been quietly left in the reader's head.",
+    "practice": "Count the layers between the problem and the answer; collapse single-caller wrappers and narrow the scope of mutable state."
+  },
+  {
+    "slug": "model-the-domain",
+    "title": "Model the Domain",
+    "summary": "Stateful logic, extensive branching, and assumptions about the same shape recurring across multiple files all signal a missing domain model.",
+    "practice": "First model the domain's entities, state transitions, and constraints explicitly, then write the implementation."
+  },
+  {
+    "slug": "never-block-on-the-human",
+    "title": "Do Not Block on the Human for Reversible Work",
+    "summary": "When facing reversible changes, do not habitually stop to ask, \"Should I do X?\"",
+    "practice": "Move reversible work forward directly; stop only for things that are truly irreversible or require human judgment or authorization."
+  },
+  {
+    "slug": "outcome-oriented-execution",
+    "title": "Execute Toward the Outcome",
+    "summary": "In rewrites or migrations with clear phase boundaries, the goal is the target architecture itself, not a nice-sounding transitional plan.",
+    "practice": "Converge on the target architecture phase by phase, without keeping one-off compatibility code for a smooth intermediate state."
+  },
+  {
+    "slug": "prove-it-works",
+    "title": "Prove That It Works",
+    "summary": "Before declaring completion, verify against the real artifacts: run the functionality, read the actual values, and inspect the diff.",
+    "practice": "A successful compile, an agent's self-report, or a proxy metric is not proof."
+  },
+  {
+    "slug": "redesign-from-first-principles",
+    "title": "Redesign from First Principles",
+    "summary": "Forcing new requirements into an old design usually leaves nothing but patches on top of patches.",
+    "practice": "Return to the requirements themselves, reexamine the design and data shapes, and then decide which old structures to keep and which to change."
+  },
+  {
+    "slug": "separate-before-serializing-shared-state",
+    "title": "Isolate Before You Serialize",
+    "summary": "When concurrent participants may write to the same file, branch, key, or state object, first eliminate the sharing itself.",
+    "practice": "Only serialize structurally when \"single writer\" is a genuine invariant."
+  },
+  {
+    "slug": "sequence-verifiable-units",
+    "title": "Break Work into Verifiable Units",
+    "summary": "Batch edits, migrations, and long chains of commits or PRs are easiest to lose control of in intermediate states.",
+    "practice": "Cut the work into small units with a verifiable result at each step; verify one before moving to the next, and make the delivery order itself demonstrate the work to reviewers."
+  },
+  {
+    "slug": "subtract-before-you-add",
+    "title": "Subtract Before You Add",
+    "summary": "Before adding, refactoring, or rewriting, a landscape of dead code, redundant validation, and empty-shell references gets in the way of judgment.",
+    "practice": "Delete them first, then start from a simpler foundation."
+  },
+  {
+    "slug": "test-behavior-not-implementation",
+    "title": "Test Behavior, Not Implementation",
+    "summary": "Tests should assert the behavior users can observe.",
+    "practice": "When behavior breaks, a test should fail; when only the internal implementation changes, it should keep passing."
+  },
+  {
+    "slug": "type-system-discipline",
+    "title": "Guard Invariants with Types",
+    "summary": "Type design, function signatures, and every act of coding in a statically typed language are opportunities to express constraints.",
+    "practice": "Make illegal states unrepresentable, give semantic primitives branded types, parse external data at the boundary, handle variants exhaustively, and derive types from the authoritative schema."
+  }
+]

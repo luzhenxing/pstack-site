@@ -1,0 +1,61 @@
+{
+  "slug": "show-me-your-work",
+  "categories": ["meta", "writing"],
+  "core": false,
+  "zh": {
+    "label": "可复核的决策日志",
+    "tagline": "把每个关键决定写进可提交、可核查的 TSV 日志。",
+    "summary": "为长时间或无人值守的工作保留可复核的决策轨迹：用一份 TSV 日志记录每个决定的选择、原因、证据指针和结果。默认只作本地工作产物，需要让审阅者据此建立信任时再提交。",
+    "overview": [
+      "它解决的是长任务交付后难以复核的问题：审阅者不想重放整个过程，只想知道哪些岔路口被选过、依据是什么、结果如何。这个 skill 要求全程维护一份统一的决策日志，让工作结束后可以按证据指针逐条抽查。",
+      "日志是一份 TSV，每个决定占一行，单元格保持单行。列固定为 `ts`、`phase`、`decision`、`why`、`evidence`、`result`：前两列标记时间和阶段，中间写选了什么、为什么，`evidence` 只放能证明它的提交 SHA、PR 编号、`file:line` 或产物路径，`result` 写结果或谓词状态，例如 `tests green`、`reverted`、`INCONCLUSIVE`。",
+      "日志默认是本地工作产物，不提交；只有当一个雄心较大的改动需要靠它让审阅者信任结果时，才纳入版本控制。运行结束前，它要求把日志和本次 run 的 transcript 逐段核对，并请另一家模型厂商的 subagent 复核，在产出轨迹的每条回复末尾附上 Attention 小节。"
+    ],
+    "when": [
+      "自主运行或多阶段任务会持续很久，人类中途离开、事后才审阅结果。",
+      "一次长跑里出现了选型岔路、方向调整、回滚、阻塞或需要修复的关卡，需要留下判断依据。",
+      "需要向审阅者交付可审计的决策轨迹，而不仅是最终代码或一句“做完了”。",
+      "循环或批量任务需要按迭代记录每轮的结果。",
+      "希望结论能靠提交、路径或产物等证据被快速抽查，而不是靠复述过程。"
+    ],
+    "how": [
+      {
+        "title": "建立单一日志",
+        "text": "从 `references/decision-log-template.tsv` 复制表头，开始一份干净的 TSV，默认放在工作目录的 `decisions.tsv`；多个工作并行时放到 `.audit/<task-slug>.tsv`。全程只维护这一份规范日志，默认不把它纳入版本控制。"
+      },
+      {
+        "title": "记录决定与检查点",
+        "text": "只记决策点和检查点：选定的岔路、完成并验证的单元、带触发原因的转向或回滚、暴露的阻塞、修复的关卡，不记琐碎动作。用 `scripts/log.sh <logfile> <phase> <decision> <why> <evidence> <result>` 追加一行，它会补时间戳、首次写入表头并清理多余制表符和换行。"
+      },
+      {
+        "title": "多轮运行标好 start",
+        "text": "一个 run 指一次 agent 对话，包括后续轮次与摘要；接管、替换 agent 或新开聊天都算新 run。日志已有行时，新 run 的首行 `phase` 写 `start`，紧跟在另一 run 的 `start` 行之后的本 run 首行也写 `start`；`evidence` 指明本次 run，并在 `start` 行写明之前那段非本 run 所写行的 `ts` 范围。再次回来写入前先读日志末尾，确认是否有别的 run 写入。"
+      },
+      {
+        "title": "只追加与更正",
+        "text": "日志只追加，不修改或删除历史。错误决定用新行取代，写清实际发生了什么并给出能解析的证据指针；优先使用仓库中已提交脚本产出的证据。日志文字要像告诉同事那样平实，unslop 规则同样适用于它。"
+      },
+      {
+        "title": "对照 transcript 审计",
+        "text": "交付前读取本次 run 在 `agent-transcripts/` 下的 transcript，不要 glob 到无关私聊目录。逐行核对每行是否对应真实决定或行动，证据能否解析并支撑声称；影响工作的遗漏转向或放弃的做法要补记。只追加新行更正，不修改或删除。"
+      },
+      {
+        "title": "跨模型复核并写 Attention",
+        "text": "交付前让另一家模型厂商的 subagent 读日志和 transcript，扫描证据薄弱、验证被跳过或没有证明、事后看风险高、用户容易漏掉的点，而不是重做工作。回复末尾加 `Attention` 小节，首行写 `reviewed by <model>`，再按具体行或时刻列出标记；没有标记时写 `No flags`。"
+      }
+    ],
+    "notes": [
+      "原文标记 `disable-model-invocation: true`，必须由用户主动输入 `/show-me-your-work` 触发，agent 不会自行调用。",
+      "默认是本地工作产物：放在 `decisions.tsv` 或 `.audit/<task-slug>.tsv` 并排除出版本库，只有需要靠轨迹建立审阅信任时才提交。",
+      "`scripts/log.sh` 会给以 `=`、`+`、`-`、`@` 开头的单元格加单引号前缀；也可用 `printf` 自行追加，但内容来自生成或用户输入时也要处理同样的字节。",
+      "`evidence` 放指针而不是段落，`result` 可以如实写 `open`、`reverted` 或 `INCONCLUSIVE`；`phase` 为 `start` 只用于 run 的首行，不能另作他用。",
+      "审计只覆盖本次 run 自己写入的行段，若本次工作发现旧行有错也照样追加取代行；错误哪怕已被编造也只能追加取代，不能删除。`Attention` 必须写明审阅模型名，`No flags` 可以，模型名不能省。"
+    ]
+  },
+  "en": {
+    "label": "Decision trail log",
+    "tagline": "A reviewable TSV trail of decisions, reasons, evidence, and results.",
+    "summary": "Keeps one append-only TSV decision log for long or unattended work, recording what was chosen, why, and the evidence. Local by default; committed when a reviewer needs the trail."
+  },
+  "keywords": ["show-me-your-work", "决策日志", "决策轨迹", "TSV", "审计", "可复核", "长任务", "证据"]
+}

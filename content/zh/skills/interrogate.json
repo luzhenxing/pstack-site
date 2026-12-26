@@ -1,0 +1,43 @@
+{
+  "slug": "interrogate",
+  "categories": ["review", "parallel"],
+  "core": true,
+  "zh": {
+    "label": "多模型对抗评审",
+    "tagline": "让多个对手模型试着打穿改动，只有被运行证实的问题才留下。",
+    "summary": "面向 diff 与设计方案的对抗式评审：按 `interrogate reviewers` 配置拉起多个对手模型，在各自隔离的 worktree 里尝试用代码或原型打穿改动。每条发现必须附带可复跑的命令与真实输出，复跑后仍成立且违背意图的才保留；最终只报告问题，不修改代码。",
+    "overview": [
+      "interrogate 针对一份改动或设计方案做对抗式评审。它和普通 review 的区别是：目标不是给出一张建议清单，而是让多个对手模型实际尝试把改动弄坏，并且只把能被一次真实运行证实的问题交回给你。它输出的是评审结论，不是修复后的代码，也不负责应用修复。",
+      "流程复用 `arena` 的 Frame 与 Fan out。先确定范围，再用 `in-your-own-words` 从用户消息、commits 和 PR 描述中复述意图，意图不清晰时先询问用户。随后按配置里的 `interrogate reviewers` 行，为每个对手模型起一个 `generalPurpose` subagent，默认列出三个模型；每个对手有自己的 worktree，范围里的未提交改动也会复制进去，同一份范围、意图和“打穿它”的 brief 并行下发。不同模型会找到不同的失败，因此不跨裁判选一个赢家。",
+      "只保留被运行证实的发现，是因为听起来合理的评审无论真假都很有说服力。brief 要求每条发现给出标题、确切命令、命令打印的输出，以及按意图本应得到的输出；没有运行过的内容——包括风格、命名、结构以及需要将来改动才会成立的风险——一律不报，零发现也是有效结果。收尾时逐条重跑命令：只有输出确实显示失败、且该失败违背意图的才保留，其余丢弃，同一根因的发现合并。",
+      "因为对手发现的是不同故障，它跳过 `arena` 的 Phase C、D、E（Cross-judge、Pick、Graft），结论保留所有被证实的发现，而不是某一个对手的清单。报告分为 Intent、Findings、Dropped 三部分：Findings 写清命令、输出、如何违背意图以及由哪些对手发现，没有则写 “no verified findings”；Dropped 按对手给出被丢弃发现的数量和原因。"
+    ],
+    "when": [
+      "你有一份 diff 或 PR，想在合并前让不同模型从对抗角度找漏洞，而不只是看一份常规 review。",
+      "你处在设计或计划阶段，想在真实代码上验证方案会怎样出错：对手可以跑 prototype 或探测当前代码树。",
+      "你想挑战某个改动、做 stress test，或怀疑现有评审存在盲点，需要多模型各自独立尝试。",
+      "你能用可运行的方式验证失败：失败测试、复现脚本、显示错误行为的命令输出，或一个可探测的代码树。",
+      "改动或设计有可陈述的意图（来自用户消息、commits 或 PR 描述），并且你只想要经证实的问题清单，而不是修复。"
+    ],
+    "how": [
+      { "title": "定范围与意图", "text": "范围以用户指定为准；没指定就是分支相对 merge base 的 diff，并包含 working tree。先用 `in-your-own-words` 从你的消息、commits 和 PR 描述复述意图，不清晰就问你。" },
+      { "title": "并行派出对手", "text": "读 `arena` 的 Phase A 第 3、4 步与 Phase B，把 `arena runners` 换成 `interrogate reviewers`：每个条目起一个 `generalPurpose` subagent，每个对手一个独立 worktree，范围里的未提交改动也复制进去。" },
+      { "title": "下达对抗 brief", "text": "交给每个对手范围、意图和打穿改动的 brief：每条发现都要用针对真实代码的运行来证明，例如失败测试、复现脚本或错误行为的命令输出；设计或计划则跑 prototype 或探测当前代码树。复现留在各自 worktree。" },
+      { "title": "逐条复跑核实", "text": "按 `arena` Phase F 重跑每条发现给出的命令：输出显示失败且该失败违背意图才保留，其余丢弃，共享根因的发现合并。跳过 Phase C、D、E，不择优保留某一个对手的清单。" },
+      { "title": "只报告不修复", "text": "按 Intent、Findings、Dropped 输出。Findings 写清每条发现的命令、实际输出、如何违背意图、由哪些对手发现；没有则写 “no verified findings”。Dropped 写每个对手丢弃的数量与原因；到此为止，不改代码。" }
+    ],
+    "notes": [
+      "需要在 Cursor 对话中主动输入 `/interrogate` 触发（原文示例 `/interrogate review this pr.`）；原文设置了 `disable-model-invocation: true`，模型不会自行发起。",
+      "它只评审、不修复：不应用任何代码改动，修复与修复后的回归验证由你或后续流程负责。",
+      "没有运行证据的猜测、风格与命名偏好、结构意见，以及需要未来改动才会成立的风险都不算发现；零发现是合法结论。",
+      "对手模型来自 `~/.cursor/rules/pstack-models.mdc` 的 `interrogate reviewers` 行（由 `/setup-pstack` 写入）；配置缺失时沿用角色默认值。某个模型不可用时按 arena 规则换同系列可用型号或减去该席位，至少保留两个并说明。",
+      "依赖 `arena`、`in-your-own-words` 和 Cursor 的 Task 子代理与 git worktree；它不是独立的命令行程序。"
+    ]
+  },
+  "en": {
+    "label": "Multi-model adversarial review",
+    "tagline": "Different models try to break your diff; only run-proven findings survive.",
+    "summary": "Adversarial review for a diff or design: several opponent models work in isolated worktrees and return only findings they proved with a real run. Verified, intent-breaking findings are reported; nothing is fixed."
+  },
+  "keywords": ["interrogate", "多模型评审", "对抗式审查", "adversarial review", "multi-model review", "找问题", "diff 评审", "只报不修"]
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "slug": "attack-the-premise",
+    "title": "先检验前提",
+    "summary": "同一前提下的修复连续在同一道关卡失败两次，问题往往不在修复本身，而在那个没被说出口的假设。",
+    "practice": "把隐含前提写下来，直接做实验验证它，再决定下一步怎么修。"
+  },
+  {
+    "slug": "boundary-discipline",
+    "title": "把守卫放在边界",
+    "summary": "校验、错误处理和框架适配集中在系统边缘，内部业务逻辑才能保持干净、可推演。",
+    "practice": "在 CLI、配置、网络和外部 API 处解析数据；内部代码信任类型，把业务逻辑写成纯函数。"
+  },
+  {
+    "slug": "build-the-lever",
+    "title": "造工具，而不是手工重复",
+    "summary": "非平凡的工作——编辑、迁移、分析、检查——都值得先造出那个能完成或证明它的工具。",
+    "practice": "写 codemod、脚本、生成器，或给子代理一份可遵循的 skill；让审阅者能重跑你的产物。"
+  },
+  {
+    "slug": "encode-lessons-in-structure",
+    "title": "把教训写进结构",
+    "summary": "同一句纠正需要说第二遍，就说明它不该只停留在文字里。",
+    "practice": "把规则变成 lint、元数据标记、运行时检查或脚本，让它在每次执行时自动生效。"
+  },
+  {
+    "slug": "exhaust-the-design-space",
+    "title": "先穷举设计空间",
+    "summary": "面对代码库里没有先例的 UI 交互或架构决策，第一版想法通常不是最好的那个。",
+    "practice": "并排构建 2–3 个互相竞争的原型，比较之后再拍板。"
+  },
+  {
+    "slug": "experience-first",
+    "title": "体验优先",
+    "summary": "产品、交互或范围取舍出现时，用户的愉悦感比实现上的方便更重要。",
+    "practice": "宁可少交付几个打磨到位的功能，也不堆一堆粗糙的功能。"
+  },
+  {
+    "slug": "explain-the-number",
+    "title": "解释每一个数字",
+    "summary": "在测量之前，以及在信任任何一个加速比、回退、吞吐、延迟或评测结果之前，先弄清是什么在限制它。",
+    "practice": "排除测错对象的可能，确认你量到的确实是你要量的那份工作。"
+  },
+  {
+    "slug": "fix-root-causes",
+    "title": "修第一处错",
+    "summary": "每个症状都值得追到系统第一次出错的位置，并修在那里。",
+    "practice": "只有当被处理的状态本身合法时，加一道守卫才算修复。"
+  },
+  {
+    "slug": "foundational-thinking",
+    "title": "先想清基础",
+    "summary": "写逻辑之前，先定好核心类型、数据结构、脚手架与功能的先后，以及并发参与者共享什么。",
+    "practice": "数据结构选对了，下游代码会变得顺理成章。"
+  },
+  {
+    "slug": "guard-the-context-window",
+    "title": "守住上下文窗口",
+    "summary": "大块输出、长文件、重复读取和扇出规划，最容易把主线程的上下文塞满。",
+    "practice": "把批量工作交给子代理，主线程只保留摘要，而不是原始载荷。"
+  },
+  {
+    "slug": "laziness-protocol",
+    "title": "偷懒协议",
+    "summary": "重构或评估 diff 规模时，人很容易想再加一层抽象、再加一层信号传递。",
+    "practice": "偏向删除，选择能解决问题的最小改动；能不写的代码最好。"
+  },
+  {
+    "slug": "make-operations-idempotent",
+    "title": "让操作幂等",
+    "summary": "命令、生命周期步骤和处理循环总会遭遇崩溃、重启与重试。",
+    "practice": "设计成无论上一次停在哪里，重跑都收敛到同一个最终状态。"
+  },
+  {
+    "slug": "migrate-callers-then-delete-legacy-apis",
+    "title": "迁完调用方，删掉旧 API",
+    "summary": "引入新内部 API 却保留兼容层，只会让两套接口长期并存。",
+    "practice": "在同一波改动里迁移所有调用方并删除旧 API，不养兼容分层。"
+  },
+  {
+    "slug": "minimize-reader-load",
+    "title": "减少读者的心智负担",
+    "summary": "代码难以追踪，往往是因为层数太多，或者有状态被悄悄留在了读者的脑子里。",
+    "practice": "数一数从问题到答案隔了几层；折叠只有一个调用方的包装，缩小可变状态的作用域。"
+  },
+  {
+    "slug": "model-the-domain",
+    "title": "给领域建模",
+    "summary": "有状态逻辑、大量分支、同一形状假设在多个文件里反复出现，都在提醒你缺一个领域模型。",
+    "practice": "先把领域里的实体、状态转换和约束显式建出来，再写实现。"
+  },
+  {
+    "slug": "never-block-on-the-human",
+    "title": "别为可逆的事停下来等人",
+    "summary": "面对可逆的改动时，不要习惯性地停下来问「要不要我做 X？」。",
+    "practice": "可逆工作直接推进；只有真正不可逆、需要人类裁决或授权的事才停下来。"
+  },
+  {
+    "slug": "outcome-oriented-execution",
+    "title": "面向结果执行",
+    "summary": "有明确阶段边界的重写或迁移，目标是目标架构本身，而不是听起来好听的过渡方案。",
+    "practice": "按阶段收敛到目标架构，不为平滑的中间态保留一次性兼容代码。"
+  },
+  {
+    "slug": "prove-it-works",
+    "title": "证明它能工作",
+    "summary": "宣布完成之前，要在真实产物上验证：跑功能、读实际值、看 diff。",
+    "practice": "编译通过、代理自述或一个替代指标，都不算证明。"
+  },
+  {
+    "slug": "redesign-from-first-principles",
+    "title": "从第一性原理重设计",
+    "summary": "把新需求硬塞进旧设计，通常只会留下补丁叠补丁。",
+    "practice": "回到需求本身重新审视设计与数据形状，再决定旧结构哪些该留、哪些该改。"
+  },
+  {
+    "slug": "separate-before-serializing-shared-state",
+    "title": "先隔离，再谈串行",
+    "summary": "并发参与者可能写同一个文件、分支、key 或状态对象时，先消除共享本身。",
+    "practice": "只有「唯一写入者」是真实不变量时，才在结构上做串行化。"
+  },
+  {
+    "slug": "sequence-verifiable-units",
+    "title": "拆成可验证的小单元",
+    "summary": "批量修改、迁移和成串的提交、PR，最容易在中间态失控。",
+    "practice": "把工作切成每步都有可验证结果的小单元，验完一个再进下一个，并让交付顺序本身能向审阅者自证。"
+  },
+  {
+    "slug": "subtract-before-you-add",
+    "title": "先减，再加",
+    "summary": "新增、重构或重写之前，满地的死代码、冗余校验和空壳引用会干扰判断。",
+    "practice": "先删掉它们，在更简单的基础上再动手。"
+  },
+  {
+    "slug": "test-behavior-not-implementation",
+    "title": "测行为，不测实现",
+    "summary": "测试应该断言使用者能观察到的行为。",
+    "practice": "行为坏了测试就该失败；只有内部实现变化时，测试应继续通过。"
+  },
+  {
+    "slug": "type-system-discipline",
+    "title": "用类型守住不变量",
+    "summary": "类型设计、函数签名和静态类型语言里的每次编码，都是表达约束的机会。",
+    "practice": "让非法状态不可表示，给语义原语打上品牌类型，在边界解析外部数据，穷尽变体并从权威 schema 派生类型。"
+  }
+]

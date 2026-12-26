@@ -1,0 +1,62 @@
+{
+  "slug": "technical-writing",
+  "categories": ["writing"],
+  "core": false,
+  "zh": {
+    "label": "分层技术写作规范",
+    "tagline": "让疲惫的工程师第一遍就读懂。",
+    "summary": "一套分层技术写作标准：先用 Diátaxis 确定文档模式，再以 Google 开发者文风写句子、按 STE 规则控制信息负荷，并用 Global English 消除歧义，适用于文档、RFC、README、PR 描述与提交信息。",
+    "overview": [
+      "它是一套分层写作标准，目标很具体：让疲惫的工程师第一遍就能读懂。它不负责替你产生产品文案，而是为文档、RFC、README、PR 描述和提交信息提供从结构到句子的检查顺序。",
+      "标准分为四层。Diátaxis 先决定文档模式：Tutorial 带读者动手学习，How-to 只给通往目标的步骤，Reference 只做干燥完整的查阅描述，Explanation 才允许给出观点。选定一种模式后不要混写，需要时拆分并互相链接。",
+      "句子层面叠加三套规则。Google 开发者文风要求直接称呼读者、用现在时，先写条件再给命令，禁用营销词、比喻和“simply”“easy”“quickly”这类措辞；STE 规则要求一句只承载一个意思，把超过约 20 词的指令、约 25 词的句子拆开，把警告放在步骤之前；Global English 则要求把“only”“not”贴近修饰对象，拆开长名词串，消除指代和歧义。",
+      "它还规定文风与仓库细节：写真实的符号、文件、标志和命令名，不发明行话；所有经手的文档都要再套用 `unslop` 规则清理 AI 腔；代码片段用制表符缩进，写真实路径，并保证计数或目录声明在落地提交上为真，附上可重新生成的命令。"
+    ],
+    "when": [
+      "要写或审 README、操作指南、参考文档或概念说明，需要先决定它属于哪一种文档模式。",
+      "要起草 RFC 或设计说明，需要清楚交代背景、约束、取舍与备选方案。",
+      "要写 PR 描述或提交信息，希望审阅者在一分钟内抓住重点。",
+      "文档句子冗长、指代含糊，或把教程、操作步骤和参考事实混写在一起。",
+      "想把已有草稿统一到同一套句子长度、语气和术语规范。"
+    ],
+    "how": [
+      {
+        "title": "先定文档模式",
+        "text": "用 Diátaxis 判断读者来这里做什么：学一项技能选 Tutorial，完成一个目标选 How-to，查事实选 Reference，理解原因选 Explanation。一篇文档只选一种模式，发现混写时拆分并互相链接。"
+      },
+      {
+        "title": "按模式组织结构",
+        "text": "Tutorial 每一步都要产生可见结果，并说明读者应该看到什么；How-to 只写行动、假定读者有能力并允许分支；Reference 紧贴被描述对象的结构，只做描述；Explanation 只讲一个有边界的主题，给出背景、取舍和历史。"
+      },
+      {
+        "title": "把句子写给读者",
+        "text": "按 Google 开发者文风，用“you”和现在时直呼读者，说清谁做什么。把指令写成命令，条件放在指令之前，常见情况优先。删掉套话、比喻、“please”，以及程序说明里的“simply”“easy”“quickly”。"
+      },
+      {
+        "title": "让句子逐条承载",
+        "text": "按 STE 规则控制信息负荷：一条指令一句，其他地方也尽量一个想法一句；约 20 词以上的指令和约 25 词以上的句子要拆开；保留“the”和“a”，同一个动作固定用同一个词，过程直接写成命令，避免被动语态和多余的“-ing”结构。"
+      },
+      {
+        "title": "消除第二种读法",
+        "text": "按 Global English 检查歧义：把“only”“not”放在被修饰词旁边，拆开长名词串，让每个代词只指向一个明确对象，不省略结构词和动词，用句号和“that”等小词代替分号、破折号、斜杠和“(s)”，同一事物始终用同一个名字。"
+      },
+      {
+        "title": "统一文风与事实",
+        "text": "对经手的文稿套用 `unslop` 规则，清除 AI 词汇、废话和格式痕迹。规则让句子变差时换一种写法或保持原样。PR 描述只写一分钟能读完的简报，日志、SHA 列表和指标表用链接；代码用制表符缩进，写真实路径并附上重新生成计数或目录的命令。"
+      }
+    ],
+    "notes": [
+      "原文标记 `disable-model-invocation: true`，必须由用户主动输入 `/technical-writing` 触发，agent 不会自行调用。",
+      "PR 描述与提交信息也算写作，但只套用除 Diátaxis 之外的所有层：它们不是某一种文档模式，而是审阅者一分钟内能读完的简报。",
+      "不要把 swarm 日志、SHA 列表或指标表直接粘进 PR 正文，链接到它们所在的位置。",
+      "产品 UI 文案不属于这套文档标准，应遵循产品自己的 copy guidelines。",
+      "规则不是教条：当某条规则让句子变差时，换一种写法或保持原样；只有 Explanation 允许出现观点。"
+    ]
+  },
+  "en": {
+    "label": "Layered technical writing",
+    "tagline": "Write so a tired engineer gets it on the first read.",
+    "summary": "A four-layer technical writing standard: Diátaxis sets the document mode, Google developer style and STE shape the sentences, and Global English removes ambiguity across docs, RFCs, readmes and PRs."
+  },
+  "keywords": ["technical-writing", "技术写作", "文档规范", "Diátaxis", "STE", "Global English", "README", "PR 描述"]
+}

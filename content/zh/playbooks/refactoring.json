@@ -1,0 +1,58 @@
+{
+  "slug": "refactoring",
+  "scenario": "build",
+  "zh": {
+    "label": "重构",
+    "tagline": "契约不动，只改结构，并用行为钉子证明前后等价。",
+    "summary": "面向只改变结构或形状、不改变行为的重构：先钉住当前行为契约，再命名缺失的结构与目标形状，先做减法，小步迁移调用方并删除旧 API，最后在真实产物上证明行为未变、读者负担确实降低。",
+    "overview": [
+      "Refactoring 负责保持行为的结构改动：结构变了，行为不变。它与 Feature（增加行为）和 Bug fix（修正行为）不同。如果清理过程中发现缺失的功能或真正的 bug，把它拆出去，先对着钉住的契约交付结构改动；如果确实要做重新设计，就明确说出来并转交 Feature。",
+      "核心原则是「You own the contract. The structure changes. The behavior does not.」：先钉住行为契约，再命名缺失的结构与目标形状；重塑必须删除分支或非法状态，而不是增加间接层。成功标准是降低读者负担——diff 若没有在任何地方降低读者负担，就回退。",
+      "大型或横切的结构工作属于 figure-it-out 技能；这个 playbook 只覆盖聚焦到中等规模的改动。清理中若发现缺失功能或真正的 bug，先拆出去，对着钉住的契约交付结构改动；若要做重新设计，命名它并转交 Feature。"
+    ],
+    "when": [
+      "要改变代码结构或形状，同时保持现有行为完全不变。",
+      "某段代码缺少清晰的数据形状或模块边界，读起来比必要的更费力。",
+      "需要做 API 重塑、改名或删除遗留路径，并迁移所有调用方。",
+      "想先钉住当前行为，再安全地清理或重组一块已有覆盖甚至没有覆盖的代码。"
+    ],
+    "how": [
+      {
+        "title": "先钉住行为契约",
+        "text": "追踪受影响子系统弄清契约，在任何结构移动之前写下 characterization test、snapshot 或等价性工具，捕捉当前行为；该区域没有测试覆盖时，先补上钉子再动结构。类型检查和 lint 不算行为钉子。"
+      },
+      {
+        "title": "命名缺失的结构",
+        "text": "按 principle-model-the-domain 说出代码缺的是哪种结构。若现有形状已经清晰且局部，就保留这段「无聊」的代码；重塑应当删除分支或非法状态，而不是增加间接层。"
+      },
+      {
+        "title": "定目标形状并做减法",
+        "text": "说清若今天重写，模块布局、类型和调用图应该是什么样；目标跨函数边界时先用 architect 定形状。先做减法：删死代码、合并只有一个调用方的包装、去掉冗余校验、清理孤儿引用。只交付到达目标形状的最小改动；「可能有帮助」的投机清理要回退。"
+      },
+      {
+        "title": "小步迁移并删旧 API",
+        "text": "小步、保持行为地移动，每步让钉子保持绿色。重塑 API 时在同一波里迁移所有调用方并删除旧 API，不留兼容垫片或新旧并行路径；改名都对照真实文件抽查，字符串、文档和反向引用里的用法容易漏。机械编辑可交给 subagent，给定文件路径、要移动的名字和要守住的行为。"
+      },
+      {
+        "title": "在真实产物上证明等价",
+        "text": "在真实产物上证明行为未变，而不是「它能编译」。较大的重塑做等价性检查：用脚本 diff 新旧输出、把录制好的基线回放到新代码上，或通过 control 技能在匹配的表面跑一次冒烟。确认 diff 确实降低读者负担，否则回退。"
+      },
+      {
+        "title": "整理提交并收尾",
+        "text": "rebase 成小而有序的提交：先减法，再重塑，最后是后续清理；按 sequence-verifiable-units 让每个保持行为的切片变绿后再做下一个，然后运行 Opening a PR。回复里说明改了什么结构、对着什么钉子、等价性证明、读者负担变化，以及哪些上了、哪些回退了。"
+      }
+    ],
+    "notes": [
+      "行为边界：不新增行为；清理中发现缺失功能或真 bug 就拆出去，先交付结构改动。重新设计要明确命名并转交 Feature。",
+      "范围：大型或横切结构工作交给 figure-it-out 技能；本 playbook 只做聚焦到中等规模的改动。",
+      "类型检查和 lint 不是行为钉子；投机式清理「可能有帮助」就回退。改名的抽查不能省——字符串、文档和反向引用里的用法容易被漏掉。",
+      "API 重塑不留兼容 shim、不做新旧并行：调用方迁移与删除旧 API 在同一波完成。机械编辑委托给配置的 refactoring 模型 subagent（默认 `claude-opus-5-5-xhigh-fast`）并审查。",
+      "成功标准是降低读者负担；若 diff 没有在任何地方降低它，就回退。流程最后运行 `Opening a PR`。"
+    ]
+  },
+  "en": {
+    "label": "Refactoring",
+    "tagline": "Own the contract: the structure changes, the behavior does not.",
+    "summary": "A behavior-preserving change to structure or shape. Pin the contract first, subtract before adding, migrate callers and delete legacy APIs in one wave, then prove equivalence on the artifact and confirm reader load went down."
+  }
+}

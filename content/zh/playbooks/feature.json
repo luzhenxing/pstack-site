@@ -1,0 +1,53 @@
+{
+  "slug": "feature",
+  "scenario": "build",
+  "zh": {
+    "label": "功能开发",
+    "tagline": "先定数据形状再委托实现；设计由你把关，验证看匹配表面。",
+    "summary": "面向新功能或行为变更：先追踪受影响的子系统，用 architect 定形状，把吞吐检查点写成四项 todo，再把实现委托给 subagent，在匹配的表面上验证后整理成有序提交并开 PR。",
+    "overview": [
+      "Feature 负责新增或改变行为：按明确命名的数据形状来构建，而不是先堆代码。你拥有设计——规划、审查、验证，把实现委托出去，但始终留在 lead 的位置上。",
+      "它强调先建模再动手：先追踪受影响的子系统，用 architect 确定形状，把吞吐检查点明确写成四项 todo（阻塞性前置步骤、独立工作流、共享可变状态、最小安全拆分），再带着范围、数据形状和成功标准委托编码。代码耦合的工作交给单一 owner 在检查点内自行 fan out；父级只把产出独立产物的切片并行出去。"
+    ],
+    "when": [
+      "要新增一项功能或改变现有行为。",
+      "实现方式存在多种有效形状（错误处理、抽象层、测试结构），需要先做选择。",
+      "改动横跨多个文件、服务或层，需要判断哪些部分可并行、哪些必须串行。",
+      "设计存在争议，上线前需要先经过 interrogate。"
+    ],
+    "how": [
+      {
+        "title": "摸清子系统并定形状",
+        "text": "先追踪受影响的子系统，再让 architect 给出整体形状。动手前按 principle-model-the-domain 选定数据形状及组织方式：用状态机替代散落的布尔值，用表或注册表替代分支，用类型模型替代重复的形状假设。"
+      },
+      {
+        "title": "写下吞吐检查点",
+        "text": "把吞吐检查点写成四条 todo，某项确实不适用（如单文件、无 fan-out）也要保留并写 `n/a: <原因>`：阻塞性前置步骤（门禁先于 fan-out）；独立工作流（不相交的文件、服务或层并行，共享写入串行）；共享可变状态（默认拆开目标，只为真实不变量串行）；最小安全拆分（一个 worker 最好时说明理由）。"
+      },
+      {
+        "title": "带范围委托实现",
+        "text": "把编码委托给配置的 feature 模型 subagent（默认 `claude-opus-5-5-xhigh-fast`），写明文件路径、按 principle-model-the-domain 选定的数据形状与组织方式、成功标准，按任务选推理档位。实现允许多种有效形状（错误处理、抽象层、测试结构）时改用 arena 技能，让 runner 摆出选项、交叉评判。这一步不能以任何理由跳过，Laziness Protocol 也不覆盖它——收益是审查分离，不是省行数。"
+      },
+      {
+        "title": "按规范完成改动",
+        "text": "改动要精准，上游派生文件要对照源文件重新核对；共享原语的改进要移植到所有消费方并逐一验证，提交可以勤一些。不能生成子代理的 subagent 直接拥有 diff，用同样的审查分离完成这一步，不要「待命」等嵌套 agent。"
+      },
+      {
+        "title": "验证、整理并收尾",
+        "text": "在匹配的表面上验证，「Inconclusive」或换了表面都不算通过，要明确标注。把改动 rebase 成小而有序的提交，按 sequence-verifiable-units 逐个构建、验证、提交，后续工作堆叠其上；设计有争议时先做 interrogate，最后运行 Opening a PR。"
+      }
+    ],
+    "notes": [
+      "code-coupled 的工作（一个功能、一次迁移）交给单一 owner，检查点在内部进行：owner 在阻塞阶段之后自行 fan out；父级 fan out 只用于产出独立产物的切片（审计、跨子系统调查、竞争性实验）。",
+      "在阶段边界重写检查点；需要新 owner 时新开一个，而不是不断打断串联。",
+      "吞吐检查点四项即使不适用也要保留并写 `n/a: <原因>`。委托实现不能以任何理由跳过，Laziness Protocol 不覆盖它。",
+      "「Inconclusive」或不在匹配表面的验证结果不算通过；每个小单元都验证并提交后再做下一个。",
+      "回复需包含：做了什么、选了什么及原因、吞吐检查点、未决事项；设计备选用表格呈现。流程最后由 `Opening a PR` 收尾。"
+    ]
+  },
+  "en": {
+    "label": "Feature",
+    "tagline": "Own the design, delegate the build, verify on the matching surface.",
+    "summary": "Build new or changed behavior from a named data shape. Trace the subsystem, use architect for the shape, write the throughput checkpoint, delegate implementation with scope, verify on the matching surface, and open a PR."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "investigation",
+  "scenario": "knowledge",
+  "zh": {
+    "label": "只读调研",
+    "tagline": "只读追踪代码，交付有引用依据的解释或建议。",
+    "summary": "面向只读提问的调研流程：弄清某段代码如何工作、某个设计为什么形成，或判断「我们是否确定」。它只追踪代码并给出有出处的解释或带权衡表的建议，不改代码，也不开 PR。",
+    "overview": [
+      "Investigation 负责回答一个只读问题：某段代码如何工作、某个设计为什么这样写，或者「我们是否确定」。你拥有的产物是答案：规划怎么查、把问题路由给合适的技能，再把结论写清楚；它不交付任何代码改动。",
+      "核心原则是「You own the answer. Plan, route, write.」：动机类问题除了追代码，还要走 why 技能查缘由；回答「我们是否确定」时，要给出真实判断和理由，前提本身错了要直接反驳。产出是带引用依据的解释，或附权衡表的建议，并用 unslop 技能打磨措辞。"
+    ],
+    "when": [
+      "想弄清某个模块、函数或行为是如何工作的。",
+      "想知道某段代码或某个设计当初为什么这样写，需要动机类解释。",
+      "需要复核一个判断或结论，回答「我们是否确定」。",
+      "要在几个备选方案之间做决定，需要带权衡表的建议。"
+    ],
+    "how": [
+      {
+        "title": "追踪相关代码",
+        "text": "顺着问题追踪涉及的代码并找到相关位置；如果是动机类问题，还要通过 why 技能补充这段设计背后的缘由，而不是只看代码表面。"
+      },
+      {
+        "title": "整理调研结论",
+        "text": "把发现整理成固定结构：Overview、Key Concepts、How It Works、Where Things Live、Gotchas。若问题是方案取舍，则给出建议并附权衡表，用 unslop 技能打磨回复。"
+      },
+      {
+        "title": "交付答案并交接",
+        "text": "直接交付调研结论；回答「我们是否确定」时要写明真实判断和理由，前提有误就直接反驳。若调研之后要改代码，交还用户并重新路由到 Bug fix 或 Feature。"
+      }
+    ],
+    "notes": [
+      "全程只读：不开 PR、不跑 babysit，也不调用 architect；唯一的例外是这次调研本来就是后续代码改动的铺垫。",
+      "如果结论指向要改代码，把问题交回用户，并重新路由到 Bug fix 或 Feature。",
+      "throughput checkpoint 保持一行：`throughput checkpoint: n/a, read-only investigation`。",
+      "产出是带引用依据的解释或建议，而不是代码修改；回答「我们是否确定」必须有判断和理由，前提错了要反驳。"
+    ]
+  },
+  "en": {
+    "label": "Investigation",
+    "tagline": "Read-only answers traced to code, with cited reasoning.",
+    "summary": "A read-only playbook for answering questions about code. It traces the relevant code, explains how things work or why they were built that way, and returns a cited answer or a recommendation with tradeoffs."
+  }
+}

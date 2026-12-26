@@ -1,0 +1,46 @@
+{
+  "name": "pstack-site",
+  "version": "1.0.0",
+  "description": "pstack 中文指南：Lauren Tan（poteto）pstack 工程技能的中文导读与手册式目录。非官方项目。",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build && node scripts/postbuild.mjs",
+    "preview": "vite preview",
+    "sync": "node scripts/sync-pstack.mjs",
+    "validate:content": "node scripts/validate-content.mjs"
+  },
+  "keywords": [
+    "pstack",
+    "poteto",
+    "skills",
+    "playbooks",
+    "cursor"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.0",
+    "@fontsource-variable/ibm-plex-sans": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/noto-sans-sc": "^6.0.0",
+    "@fontsource-variable/noto-serif-sc": "^6.0.0",
+    "dompurify": "^3.5.2",
+    "markdown-it": "^15.2.1",
+    "marked": "^18.4.4",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vue-tsc": "^3.4.5",
+    "yaml": "^2.9.1"
+  }
+}

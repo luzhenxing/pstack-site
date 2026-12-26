@@ -1,0 +1,58 @@
+{
+  "slug": "autopilot-full",
+  "scenario": "deliver",
+  "zh": {
+    "label": "全自动交付并合并",
+    "tagline": "结论归你，PR 归 owner：未经独立 swarm 证明的代码不合并。",
+    "summary": "面向多个独立 PR 的全自动交付：每个 PR 由一名 owner 从构建带到合并；你在 code-ready head 用未写过这段代码的 swarm 做一次完整验证，之后每个新 head 重跑 CI，只有验证过且在当前 trunk 上测试过的代码才允许由 owner 合并。",
+    "overview": [
+      "`autopilot-full` 是完整的自动领航模式：把操作者队列里的多个独立 PR 从构建一路送到合并。分工上你拥有验证结论（verdicts），从不拥有 PR：每个 PR 由一名 owner 从构建负责到合并，而只有从未写过这段代码的 swarm 证明过的代码才允许落地。",
+      "它与 `autopilot-stack` 共享同一套 owner、验证和审计机制，区别是 full 模式会合并验证通过的 PR；`autopilot-stack` 在验证通过并变绿后停下，交给操作者审核和落地。和 `shipping` 相比，它不处理一个栈的连续验证段，而是对每个独立 PR 分别验证，并由常驻的 root 层做周期性审计和闸门签字。",
+      "权限边界由操作者的授权决定：授权只覆盖队列里的条目，被操作者点名为自己处理的条目和队列之外的 PR 最多停在 merge-ready；「说下计划」不等于放行。运行久了会漂移，agent 也可能静默卡住，所以要在操作者放行后用 `/loop 1h` 定期审计每个 agent 及其产物。"
+    ],
+    "when": [
+      "操作者给出明确授权，要把队列里的多个 PR 全自动推进到合并。",
+      "多个相互独立的 PR 可以并行开工，各自从 trunk 拉分支、各自验证和落地。",
+      "需要一名 root 持续核查验证结论、放行验证过的代码并发现卡住的 agent。",
+      "出现需要放宽闸门的改动（如提高预算或加白名单），需要额外复核与签字。"
+    ],
+    "how": [
+      {
+        "title": "先确认授权与 forge",
+        "text": "操作者的闸门优先：授权只覆盖队列条目，被点名归操作者或队列外的 PR 停在 merge-ready；「说出计划」不是放行。程序级解析一次 forge：默认 `gh`，`origin` 命令可用且能解析仓库时全程用 `origin pr`，否则留在 `gh` 并记录回退；不要求 Graphite。"
+      },
+      {
+        "title": "每个 PR 派一名 owner",
+        "text": "每个 PR 派一名 Cursor cloud agent owner，并行从 trunk 开工、互不叠栈。Owner 按 `opening-a-pr` 尽早开 PR；完成 `cursor-team-kit` 的 `/deslop` 与 `/no-comments` 并 rebase 到最新 trunk 后才报 code-ready head，在真实产物上自证、按 `babysit` 看护到 green。`babysit` 中本该上报的 rebase 由 owner 自己做并用 `--force-with-lease` 发布；报告每个新 head，自证、CI、babysit 齐备后报 merge-ready。"
+      },
+      {
+        "title": "在 code-ready head 全量验证",
+        "text": "code-ready 后按 `swarm` 技能在对应 SHA 展开独立验证者：重跑闸门、用 `control-ui`、`control-cli` 或指定 driver 在真实界面证明承重行为，并审计 diff；缺 live lane 或未核对 merge-ready 回执，结论都不算干净。完整 swarm 只跑一次，仅新行为、重设计或大 diff 再跑；rebase、冲突解决、小修只在新 head 派单个验证者，纯措辞改动不需要。"
+      },
+      {
+        "title": "owner 何时合并",
+        "text": "owner 只合并你验证过、且在落地所用 trunk 上测试过的代码，CI 绿本身不授权合并。swarm lane 启动后，merge prep 会 rebase 到当前 trunk、报告新 head 并等 CI 绿。合并前先 fetch trunk，判断新改动是否影响 patch：若将落地的代码没测过（冲突、双方都改同一文件、检查项改变）就 rebase 等 CI；trunk 改了调用方或依赖时，在合并结果上跑 patch 检查，通过即合；无影响则直接合。"
+      },
+      {
+        "title": "root 层：签字与审计",
+        "text": "root 层管两件事。放宽闸门的改动（如提高预算、白名单）须验证者先证明，再由你重新 countersign；禁用或软失败的检查必须移除，绝不给或绕过 forge 强制审批。操作者放行后，用 `/loop 1h` 审计到没有委派工作：每轮重读本 playbook、修正漂移、探测到叶子 agent 并按副作用判断卡住，立即替换；有变化按 `ketchup` 同步，否则静默。"
+      },
+      {
+        "title": "留痕、强推与停机",
+        "text": "假设 VM 会死：owner 开工后尽快推送并写决策记录，每完成一个单元就推送；记录每个 subagent 的 id、状态与 stuck-after 时长，供 root 在父级死掉时探测。只对自己的分支用 `--force-with-lease`，钉在最后推送或接手的 SHA；不是自己做的推送就停下报告 root。操作者叫停时立即停机，停机令以零写入传给每个 owner。"
+      }
+    ],
+    "notes": [
+      "操作者授权只覆盖队列条目；被点名归操作者的条目和队列外的 PR 停在 merge-ready，要求「说说计划」不是放行。",
+      "完整 swarm 只在新的 code-ready head 跑一次，仅新行为、重设计或大 diff 再跑全量；rebase、冲突或小修只派单个验证者，纯措辞改动不需要。只阻断能证明的问题：head 上失败的运行，或 PR 写错的文档；base 已有的问题不阻断，除非 PR 复制了它或新触达它，其余进 follow-up。",
+      "放宽闸门需验证者证明和 root 的 countersign；禁用或软失败的检查必须移除，绝不给或绕过 forge 强制执行的审批。在覆盖审批的授权下，countersign 就是批准，owner 的记录要指向它供 lane 核对。",
+      "合并前的 trunk 判断：仅 lockfile 双方都改时，若 frozen install 在合并结果上通过且 PR 改动的包解析与 head 一致，可免 rebase；若 trunk 会迫使 merge prep 之后再 rebase 第三次，停下报告 root，由它协调冲突的工作。",
+      "卡住指报错、无法开始回合，或超过 stuck-after 时长没有新产出；到第一次 tick 仍既没推送也没写 trail 的 owner 也算卡住。等待你或操作者的 agent 不算卡住，要回应。每轮有变化按 `ketchup` 同步，无变化保持安静；结束时按 `ketchup` 汇报每个 PR 的状态与结论、合并了什么、签字及原因、未决的操作者闸门和暂存的 follow-up，附 PR 与 trail 链接。"
+    ]
+  },
+  "en": {
+    "label": "Autopilot full delivery",
+    "tagline": "Own the verdicts, not the PRs: independent swarm proof gates every merge.",
+    "summary": "Runs independent PRs to merge, each owned by a cloud agent. A swarm that never wrote the code verifies every code-ready head; owners merge only code verified and tested on the landing trunk."
+  }
+}

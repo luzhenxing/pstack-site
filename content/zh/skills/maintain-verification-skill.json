@@ -1,0 +1,44 @@
+{
+  "slug": "maintain-verification-skill",
+  "categories": ["review"],
+  "core": false,
+  "zh": {
+    "label": "验证技能巡检",
+    "tagline": "地图会随应用改动过时：并行读源码，再实机走查每个功能来校正。",
+    "summary": "面向已有 verify skill 的定期维护：每个功能文件配一个只读源码读者并行核对，再由协调者实机走查全部功能，给出 clean、changed 或 blocked 之一。最多提交一个只含已证实修正的 PR；产品回归只报告，不改产品代码。",
+    "overview": [
+      "maintain-verification-skill 是 `/create-verification-skill` 生成物的后续维护循环，也适用于任何带 feature map 的项目本地验证 skill。功能地图在应用一变时就开始腐烂，而这里的严谨单位是“功能”而不是每条句子：每个功能文件都要得到源码覆盖，每个功能都要被实机走查一遍，但不要求把每个 bullet 都终端化验证。create 负责从零生成并证明新 skill，maintain 负责在应用演进后保持地图、驱动说明和 harness 与事实一致。",
+      "一次运行只给三种结果之一并明确说明：clean（所有功能都有源码与实机覆盖，没有值得提交的修正，不建分支不提 PR）、changed（用一个 PR 提交经证实的文档、harness 或地图修正）、blocked（覆盖未能完成，或已证实的修复无法安全提交，要具体说明卡在哪里）。维护只允许改验证 skill 自己的目录（`SKILL.md`、`features/` 和它拥有的 harness 脚本），绝不改产品代码：地图描述的行为应用不再做，要么是文档漂移（改地图），要么是产品回归（报告给用户，不用文档掩盖）。",
+      "流程先定位目标：正文含 launch/drive 段落和功能地图的项目本地 skill（通常在 `.cursor/skills/verify-*/`）；候选不止一个就问用户是哪一个，一个都没有就停下并指向 `/create-verification-skill`，不凭空造目标。做完轻量的索引清理后，为每个功能文件并发启动一个只读 subagent：只从源码解释这个用户可见功能如何工作，带引用标出可能的文档漂移，并返回一条精简的实机验证 recipe；子代理从不驱动应用，也不编辑文件。",
+      "协调者对齐每个功能文件的回复，合并重叠 recipe，抽查被引用的漂移，并扫近期改动找地图遗漏的用户可见 surface（须有源码路径）。源码再干净也要做一次实机 pass：协调者独占驱动，按被维护 skill 的 Launch 模型走完每个功能至少一次；全程异常后先 doctor，证据在任何 cleanup 后仍留在命名位置，每次驱动的残留都清理。最后分诊为文档漂移、harness 缺口或产品缺口；只有 changed 才提一个 PR。"
+    ],
+    "when": [
+      "你用 `/create-verification-skill` 生成过 verify skill，应用此后又有改动，需要确认功能地图、驱动说明和 harness 仍然属实。",
+      "你想审计（audit）一个带 feature map 的项目本地验证 skill，确认每个功能都还能在实机走查中跑通。",
+      "最近有较大的功能改动，你怀疑地图漏掉了新的用户可见 surface 或保留了已失效的条目。",
+      "实机验证中出现不可达功能或 doctor 失败，需要判断是 skill 漂移、harness 缺口还是产品问题。",
+      "你希望维护只改验证 skill 自身目录，把产品回归留给修复流程而不是混进文档 PR。"
+    ],
+    "how": [
+      { "title": "定位并清理索引", "text": "找到正文含 launch/drive 段落和功能地图的项目本地验证 skill（通常 `.cursor/skills/verify-*/`）；多个候选就问用户，找不到就停下并指向 `/create-verification-skill`。读 `features/README.md` 并 glob 同目录文件，修缺失、多余、重复或失效条目。" },
+      { "title": "并发读源码", "text": "为每个功能文件并发启动一个只读 subagent：从源码解释该用户可见功能如何工作，带引用地标出可能的文档漂移，返回一条精简实机验证 recipe，格式为功能摘要 / 源码入口 / 可能漂移或无 / 一条 recipe。子代理不驱动应用、不编辑文件。" },
+      { "title": "对齐、合并、查漏", "text": "确认每个功能文件都有源码摘要；把重叠 recipe 合并成尽量少的应用状态；抽查被引用的漂移，不重证 clean 声明；扫近期改动寻找地图缺失的用户可见 surface，必须有具体源码路径才能判定缺失。" },
+      { "title": "执行实机走查", "text": "源码再干净也必须做：协调者独占驱动，按被维护 skill 的 Launch 模型，服务器与 UI 用长驻实例串行驱动，短命 CLI 每次驱动开新的隔离会话；每个功能至少一次。异常后先 doctor；证据在任何清理后保留；每次驱动的残留都清理。skill 漂移导致的 doctor 失败，在编辑范围内修好并重试一次，只重启受修复影响的。" },
+      { "title": "三路分诊", "text": "用户视角描述错误或缺失是文档漂移，改；正常行为 harness 驱动不了是 harness 缺口，修并重新实机验证；应用行为确实坏了是产品缺口，记录给用户、不放进本 PR。修 harness 时脚本须可执行，调用方式写在 skill 正文。" },
+      { "title": "按结果收尾", "text": "clean：不建分支不提 PR；changed：只提一个含已证实修正的 PR，提交前重读每个改动文件；blocked：不提 PR，如实报告卡点与覆盖情况。功能覆盖、不可达前提、确认的漂移和结果只记在 scratch 笔记里，不提交。" }
+    ],
+    "notes": [
+      "需要用户主动输入 `/maintain-verification-skill` 触发；原文设置了 `disable-model-invocation: true`，模型不会自行发起。",
+      "维护对象是 `/create-verification-skill` 生成的 skill，或任何带 feature map 的项目本地验证 skill；首次生成与交付验证归 create，之后的漂移校正归 maintain。",
+      "编辑边界：只改验证 skill 自己的目录（`SKILL.md`、`features/`、它拥有的 harness 脚本），不改产品代码；一次运行明确给出 clean / changed / blocked 之一，changed 最多一个 PR，clean 与 blocked 不提 PR。",
+      "覆盖要求：严谨单位是功能，每个 feature file 都要有源码覆盖并实机走查；`verified-unreachable` 只有在给出具体前提（auth、entitlement、OS、外部状态）和已尝试路径时才成立，地图漏写该前提属于漂移。",
+      "三条不变量贯穿实机 pass：doctor 的时机（首次驱动前、每个新会话、任何失败驱动后，以及异常后 doctor 看不见的状态要先重置或重启）；证据在任何 cleanup 后仍存在于命名位置并经检查；每次驱动的启动物在失去用途后都被清理，最终 teardown 在包括复证在内的最后一次驱动之后。"
+    ]
+  },
+  "en": {
+    "label": "Maintain a verification skill",
+    "tagline": "Keep the feature map honest: parallel source readers, then one live pass.",
+    "summary": "A periodic maintenance pass for a project-local verification skill: one read-only source reader per feature, a coordinator-led live pass over every feature, and at most one PR of proven corrections."
+  },
+  "keywords": ["maintain-verification-skill", "验证技能维护", "功能地图", "feature map", "verify skill", "回归巡检", "文档漂移", "实机验证"]
+}

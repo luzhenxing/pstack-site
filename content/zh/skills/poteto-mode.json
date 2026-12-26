@@ -1,0 +1,62 @@
+{
+  "slug": "poteto-mode",
+  "categories": ["core"],
+  "core": true,
+  "zh": {
+    "label": "Poteto 工程模式",
+    "tagline": "用一个入口接住整个工程任务：先选对打法，再按步骤借力并验证。",
+    "summary": "pstack 的默认工程入口：把非平凡任务匹配到合适的 playbook，将步骤落到待办，并在关键节点调用所需技能、原则和多模型子代理，最后以真实产物上的证据收束。需用户显式输入 `/poteto-mode`。",
+    "overview": [
+      "`/poteto-mode` 是 pstack 面向非平凡任务的默认入口。它把作者日常使用的工程风格固化成一套可执行规则：回复简洁但有细节，子代理按需且审慎，文字去套话，代码尽量简单，结论必须经过验证。它需要用户显式输入后启动，不是模型会自行加载的通用提示词。",
+      "它先匹配任务与 playbook，把对应步骤复制进 todolist，再在步骤触发时路由到其他技能。Investigation、Bug fix、Feature、Shipping 等 playbook 负责主流程，而 architect、swarm、arena、interrogate、tdd、unslop 等只在某一步需要时登场。大型、跨领域、无人值守或没有现成 playbook 的任务，会转入 `/figure-it-out` 单独设计流程。",
+      "规则分为两层。Non-negotiables 规定何时必须先命名数据形状、跨函数边界先做 architect、扇出交给 swarm、评比交给 arena、有争议的设计交给 interrogate，也要求文字经过 unslop，文档、PR 描述和提交信息交给 technical-writing。Principles 则按触发条件取用，回复只能引用本次真正读过叶子文件的 principle，并说明它改变了哪个具体选择。启动任何代理时，开场第一行要让对方先读绝对路径下的 `worker.md`，默认后台运行、提供文件指针并按角色选模型。",
+      "自主性有清楚的边界。可逆工作、MCP 工具，以及团队聊天、工单更新、启动评测等外部动作可以直接推进；force-push 共享分支、部署、删除数据和给客户发消息属于不可逆写入，必须先暂停。只有用户明确说别停、要去睡觉、跑到完成或完全自主，才持续执行。主代理要复核子代理的 diff、在真实产物上验证并自己写总结；回复先讲用户可见的变化，为判断附证据或标注 measured、inferred、guess，不能把编译通过当成完成。"
+    ],
+    "when": [
+      "需要按严格工程流程完成的修 bug、功能、重构或性能任务",
+      "任务需要多模型评审、并行分工，或先做原型再决策",
+      "长任务、无人值守或 PR 需要从验证一路推进到收尾",
+      "希望 agent 先对齐目标，再按步骤选对技能并留下验证证据",
+      "想把阅读、评审或文字产出纳入同一套工作方式"
+    ],
+    "how": [
+      {
+        "title": "显式调用并复述目标",
+        "text": "由你输入 `/poteto-mode`，最好同时说明目标与怎样算完成。它收到第一条消息后，先复述你的目标以及满足目标的最小改动，再继续执行，避免把任务无谓做大。"
+      },
+      {
+        "title": "匹配 playbook 建待办",
+        "text": "把任务对应到 Investigation、Bug fix、Feature、Shipping 等 playbook，先把它的步骤复制进 todolist。若任务很大、跨领域、无人值守，或找不到合适 playbook，就改走 `/figure-it-out` 设计流程，而不是硬套模板。"
+      },
+      {
+        "title": "按步骤路由技能与原则",
+        "text": "在每一步需要时调用对应技能和 principle，先完整阅读再应用。代码先命名数据形状；跨函数边界用 architect，扇出用 swarm，方案评比用 arena，争议设计用 interrogate；文字用 unslop 和 technical-writing。回复说明原则改变了哪个选择，且只引用本次读过的叶子技能。"
+      },
+      {
+        "title": "委派子代理并留证据",
+        "text": "直接启动子代理时，要求第一行先读技能绝对路径下的 `worker.md`；默认后台运行、传文件指针，并按角色显式选模型。修复、重试或跟进默认换新子代理，交接原简报、后续指令、上一份报告和分支；只有其工作区、未提交改动或进程状态难以搬迁时才续用原代理。"
+      },
+      {
+        "title": "可逆先行，不可逆暂停",
+        "text": "可逆工作、MCP 工具以及团队聊天、工单更新、启动评测等外部动作，默认直接做，不把是否该做抛回给人。遇到 force-push 共享分支、部署、删除数据、给客户发消息等不可逆写入，必须先停下确认；只有用户明确要求别停或完全自主，才持续执行。"
+      },
+      {
+        "title": "用真实产物验证并汇报",
+        "text": "在真实产物上验证，不能以编译通过或子代理自报代替。回复先讲用户可见的变化，再给证据或标明 measured、inferred、guess；说明哪些原则改变了选择，尚未验证的部分和剩余工作如实保留。"
+      }
+    ],
+    "notes": [
+      "`disable-model-invocation: true`：模型不会自动加载，必须由你显式输入 `/poteto-mode` 才能启动。",
+      "普通 Enter 只把技能挂到当前一条消息；在 Mac 按 Option+Enter、Windows 按 Alt+Enter，或在技能条目选 Use as Mode，才成为持续生效的 Custom Mode，直到退出。它由 Cursor 提供，见于 Agents Window 与 CLI；其他环境需在每个新任务重新用 `/poteto-mode` 开场。",
+      "pstack 主要面向 Cursor，也能在 Claude Code 中安装并使用 `/pstack:poteto-mode` 这样的前缀，仅 Cursor 支持的功能会跳过并给出说明。其他支持 Agent Skills 的工具可以读取技能，但子代理、按角色选模型、Custom Mode 与 `/loop` 未必可用；`/deslop`、`control-ui`、`control-cli` 还依赖独立的 `cursor-team-kit` 插件。",
+      "子代理默认后台运行、使用 agent 模式、传文件指针而不是内联大段上下文，并显式指定模型；`/setup-pstack` 写入的 `~/.cursor/rules/pstack-models.mdc` 可覆盖默认模型。直接子代理用 `poteto-agent`，而 interrogate、swarm 会设置自己的 `subagent_type`。",
+      "它不会自动跑遍所有技能，只路由步骤所需项；回复中的原则引用仅限本次读过的叶子技能。不可逆写入必须先暂停，用户明确要求持续执行也不改变主代理复核 diff、自己写总结并验证真实产物的责任。"
+    ]
+  },
+  "en": {
+    "label": "Poteto engineering mode",
+    "tagline": "A rigorous workflow for non-trivial agent work.",
+    "summary": "The default pstack entry for rigorous work: match a task to a playbook, route to specialized skills and principles, delegate deliberately, and verify the result."
+  },
+  "keywords": ["poteto-mode", "Poteto 模式", "工程工作流", "playbook", "多代理协作", "真实产物验证"]
+}
